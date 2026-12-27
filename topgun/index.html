@@ -80,7 +80,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 
 <style>
 #menu{background:linear-gradient(90deg,rgba(7,13,24,.9) 0%,rgba(7,13,24,.6) 44%,rgba(7,13,24,0) 74%);align-items:center}
-.mw{width:min(580px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px}
+.mw{width:min(580px,100%);max-height:100%;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:12px;padding:4px 2px}
 .mw .logo{font-size:clamp(38px,6vw,60px);text-align:left}
 .planes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pc{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);border-radius:10px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:3px}
@@ -102,8 +102,12 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .go{background:var(--org);color:#1b0e02;font-weight:700;font-size:18px;padding:12px 28px;border-radius:10px;min-height:48px}
 .ghost{background:rgba(255,255,255,.1);padding:12px 22px;border-radius:10px;min-height:48px}
 .mrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.hint{color:#9fb0c2;font-size:13px;margin:0}
+.hint{color:#b4c2d1;font-size:13px;margin:0}
+.hint:empty{display:none}
+.hint a{color:var(--org)}
+.tips{flex:1 1 230px;display:flex;flex-direction:column;gap:3px}
 @media (max-height:470px){.mw{gap:8px}.mw .logo{font-size:34px}.pc{padding:7px}.pc .fl{display:none}.seg button{min-height:36px;padding:6px 11px}.go,.ghost{min-height:44px;padding:9px 22px}}
+@media (max-height:360px){.mw{gap:5px;padding:0 2px}.mw .tag{display:none}.mw .logo{font-size:27px}.pc{padding:5px 7px;gap:1px}.pc em{margin-bottom:0}.seg{padding:2px}.seg button{min-height:32px;padding:4px 11px}.mw .hint{font-size:12px;line-height:1.35}}
 </style>
 <section id="menu" class="scr cjk">
   <div class="mw">
@@ -114,7 +118,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     <div class="planes" id="planes"></div>
     <div class="optrow"><div class="opt"><span>畫質</span><div class="seg" id="qseg"><button data-v="low">流暢</button><button data-v="med">標準</button><button data-v="high">高畫質</button></div></div>
     <div class="opt"><span>操控</span><div class="seg" id="iseg"><button data-v="0">上推＝拉高</button><button data-v="1">上推＝俯衝</button></div></div></div>
-    <div class="mrow"><button class="go" id="toBrief">任務簡報</button><p class="hint" id="rotHint"></p></div>
+    <div class="mrow"><button class="go" id="toBrief">任務簡報</button><div class="tips"><p class="hint" id="rotHint"></p><p class="hint" id="homeHint">建議 iPhone 手機用 Safari 瀏覽器開啟<span id="homeUrl" hidden> <a href="https://z7103820-source.github.io/2class/topgun/" target="_blank" rel="noopener">遊戲網址</a></span>，按「分享」→「加入主畫面」，從主畫面的圖示打開，以獲得最佳體驗。</p></div></div>
   </div>
 </section>
 
@@ -1860,6 +1864,9 @@ function onResize() {
   renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   if (composer) { composer.setPixelRatio(QS.pr); composer.setSize(innerWidth, innerHeight); }
   updateParticleScale();
+  const installed = navigator.standalone || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+  $('homeHint').hidden = !!installed; // 已經從主畫面圖示開啟就不用再提示
+  $('homeUrl').hidden = !window.claude; // Claude 上的版本附上 GitHub 網址，才能加入主畫面
   $('rotHint').textContent = isTouch && innerHeight > innerWidth ? '手機請橫放遊玩，畫面更大' : (isTouch ? '' : '電腦用鍵盤操控');
 }
 function updateParticleScale() { const s = innerHeight * QS.pr / 2 / Math.tan(camera.fov * Math.PI / 360) / QS.pr; smoke.mat.uniforms.scale.value = fire.mat.uniforms.scale.value = s * QS.pr; }
