@@ -371,11 +371,11 @@ const QUAL = {
   high: { pr: Math.min(devicePixelRatio || 1, 2), shadow: 2048, bloom: true, dense: 4, ds: 12.5 },
 };
 
-const HIT_DMG = 52; // 飛彈直接命中的傷害：155 可撐 2 枚，205 可撐 3 枚
+const HIT_DMG = 52; // 飛彈直接命中的傷害：100 可撐 1 枚，155 可撐 2 枚
 const PLANES = {
-  f16: { name: 'F-16V', sub: '戰隼 Viper', trait: '飛彈最多', color: '#98a2ab', canopy: '#4a3410', speed: 178, boost: 238, turn: 1.0, pitch: 1.0, dodgeCd: 4, hp: 155, flares: 8, missiles: 6, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.85, 0.15, -2.6]] },
-  m2k: { name: '幻象 2000-5', sub: 'Mirage 2000-5', trait: '最耐打', color: '#8796a8', canopy: '#18222c', speed: 188, boost: 252, turn: 0.88, pitch: 0.95, dodgeCd: 5, hp: 205, flares: 8, missiles: 4, gun: '30mm×2', gunAmmo: 250, gunRate: 0.075, gunDmg: 3.4, guns: [[-0.75, -0.35, -1.9], [0.75, -0.35, -1.9]] },
-  idf: { name: 'IDF 經國號', sub: 'F-CK-1', trait: '最靈活、閃避最快', color: '#a3abb2', canopy: '#4a3410', speed: 168, boost: 226, turn: 1.3, pitch: 1.2, dodgeCd: 2, hp: 155, flares: 8, missiles: 4, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.75, 0.35, -3.4]] },
+  f16: { name: 'F-16V', sub: '戰隼 Viper', trait: '飛彈最多', color: '#98a2ab', canopy: '#4a3410', speed: 178, boost: 238, turn: 1.0, pitch: 1.0, dodgeCd: 4, hp: 100, flares: 8, missiles: 6, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.85, 0.15, -2.6]] },
+  m2k: { name: '幻象 2000-5', sub: 'Mirage 2000-5', trait: '最耐打', color: '#8796a8', canopy: '#18222c', speed: 188, boost: 252, turn: 0.88, pitch: 0.95, dodgeCd: 5, hp: 155, flares: 8, missiles: 4, gun: '30mm×2', gunAmmo: 250, gunRate: 0.075, gunDmg: 3.4, guns: [[-0.75, -0.35, -1.9], [0.75, -0.35, -1.9]] },
+  idf: { name: 'IDF 經國號', sub: 'F-CK-1', trait: '最靈活、閃避最快', color: '#a3abb2', canopy: '#4a3410', speed: 168, boost: 226, turn: 1.3, pitch: 1.2, dodgeCd: 2, hp: 100, flares: 8, missiles: 4, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.75, 0.35, -3.4]] },
 };
 const SEEK = 0.22, GIMBAL = 0.55, MRANGE = 3000, MMIN = 250, GRANGE = 1100, BULLET_V = 1000, MSL_DMG = 55;
 
@@ -1767,7 +1767,7 @@ function setState(s) {
 // 名稱、長條比例、比較用數值（越大越好）；選單只畫長條，不寫數字
 const STATS = [
   ['飛彈', d => (d.missiles - 2) / 4, d => d.missiles],
-  ['耐久', d => (d.hp - 80) / 125, d => d.hp],
+  ['耐久', d => (d.hp - 45) / 110, d => d.hp],
   ['機動', d => (d.turn - 0.74) / 0.56, d => d.turn],
   ['閃避', d => 1 - (d.dodgeCd - 2) / 4, d => -d.dodgeCd],
   ['速度', d => (d.boost - 200) / 52, d => d.boost],
