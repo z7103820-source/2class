@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>國軍TOP GUN</title>
-<meta name="claude:search" content="國軍TOP GUN：一款在手機與電腦瀏覽器都能玩的 3D 戰鬥機遊戲：選擇 F-16V、幻象 2000-5 或 IDF 經國號，低空穿越黃昏峽谷、閃避地對空飛彈與防空砲火，最後鎖定並摧毀盆地裡的敵方指揮所，再沿峽谷返航。畫面有抬頭顯示器、虛擬搖桿與鍵盤操控。類似王牌飛行員式的峽谷突穿、空戰射擊與飛行遊戲。">
+<meta name="claude:search" content="國軍TOP GUN：一款在手機與電腦瀏覽器都能玩的 3D 戰鬥機遊戲：選擇 F-16V BLOCK70、M2000-5 或 IDF，低空穿越黃昏峽谷、閃避地對空飛彈與防空砲火，最後鎖定並摧毀盆地裡的敵方指揮所，再沿峽谷返航。畫面有抬頭顯示器、虛擬搖桿與鍵盤操控。類似王牌飛行員式的峽谷突穿、空戰射擊與飛行遊戲。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -267,7 +267,7 @@ body.touch .ceil{height:56px}
 @keyframes blink{50%{opacity:.35}}
 #radio{position:absolute;bottom:calc(max(14px,var(--b)) + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(640px,calc(78*var(--vw)));color:#fff;background:rgba(0,0,0,.55);padding:7px 14px;border-radius:8px;font-size:15px;opacity:0;transition:opacity .3s;text-align:center;text-shadow:none}
 #radio.on{opacity:1}
-body.touch #radio{bottom:calc(max(14px,var(--b)) + 52px);left:max(20px,var(--l));transform:none;max-width:calc(44*var(--vw));text-align:left;font-size:14px}
+body.touch #radio{bottom:calc(max(14px,var(--b)) + 4px);left:max(14px,var(--l));transform:none;max-width:calc(40*var(--vw));text-align:left;font-size:14px}
 #stl{font-size:12px;margin-top:6px;line-height:1.5}
 #stl b{font:800 16px/1 SC,sans-serif}
 #stl .on{color:#ffd23a}
@@ -293,7 +293,7 @@ body.touch #ammo{top:calc(max(10px,var(--t)) + 122px)}
 .mk{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid var(--red);border-radius:50%;display:none}
 </style>
 <section id="hud" class="cjk">
-  <div class="h-tl"><b id="hName">F-16V</b><div class="hpb"><i id="hHp"></i></div><div id="stl">被發現距離 <b id="hDet">0.9</b> km<br><span id="hLowW">低空加分 <b id="hLow">0</b></span></div></div>
+  <div class="h-tl"><b id="hName">F-16V BLOCK70</b><div class="hpb"><i id="hHp"></i></div><div id="stl">被發現距離 <b id="hDet">0.9</b> km<br><span id="hLowW">低空加分 <b id="hLow">0</b></span></div></div>
   <div class="h-tc"><div id="hObj">前往目標</div><div class="prog" id="hProg"><i id="hProgI"></i></div></div>
   <div class="h-tr"><button id="bSnd" aria-label="聲音"><svg class="ic" viewBox="0 0 24 24" data-i="snd"></svg></button><button id="bPause" aria-label="暫停"><svg class="ic" viewBox="0 0 24 24" data-i="pause"></svg></button></div>
   <div class="tape" id="spd">速度 km/h<b id="hSpd">0</b></div>
@@ -321,7 +321,11 @@ body.touch #ammo{top:calc(max(10px,var(--t)) + 122px)}
 #zone{position:absolute;left:0;top:64px;bottom:0;width:52%}
 #joy{position:absolute;left:0;top:0;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(255,255,255,.38);background:rgba(255,255,255,.07);display:none;pointer-events:none}
 #joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(255,255,255,.42)}
-#jhint{position:absolute;left:max(24px,var(--l));bottom:max(24px,var(--b));color:rgba(255,255,255,.75);font-size:14px;transition:opacity .6s;pointer-events:none}
+#jhint{position:absolute;left:calc(max(14px,var(--l)) + 84px);top:calc(max(10px,var(--t)) + 244px);color:rgba(255,255,255,.75);font-size:14px;transition:opacity .6s;pointer-events:none}
+#stage.tiny #jhint{top:calc(max(10px,var(--t)) + 74px)}
+#stage.tiny #radio{margin-left:80px}
+#stage:not(.short) #bB{top:auto;bottom:calc(max(18px,var(--b)) + 92px)}
+#stage:not(.short) #jhint{top:auto;bottom:calc(max(18px,var(--b)) + 116px)}
 .tb{position:absolute;border-radius:50%;background:rgba(8,14,26,.5);border:2px solid rgba(255,255,255,.45);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:900 14px/1.1 var(--hd);touch-action:none}
 .tb .ic{width:24px;height:24px}
 #bM .ic,#bG .ic{width:30px;height:30px}
@@ -329,7 +333,8 @@ body.touch #ammo{top:calc(max(10px,var(--t)) + 122px)}
 #bM{width:90px;height:90px;right:max(18px,var(--r));bottom:max(18px,var(--b))}
 #bG{width:80px;height:80px;right:calc(max(18px,var(--r)) + 100px);bottom:calc(max(18px,var(--b)) + 5px)}
 #bF{width:64px;height:64px;right:calc(max(18px,var(--r)) + 192px);bottom:calc(max(18px,var(--b)) + 13px)}
-#bB{width:66px;height:66px;right:calc(max(18px,var(--r)) + 12px);bottom:calc(max(18px,var(--b)) + 102px)}
+#bB{width:68px;height:68px;left:max(14px,var(--l));top:calc(max(10px,var(--t)) + 220px)}
+#bB.on{color:#241000;background:linear-gradient(180deg,#ffd68c,#ff8f2e);border-color:#ffe2ae;box-shadow:0 0 0 3px rgba(255,150,50,.35),0 0 24px rgba(255,130,30,.8)}
 #bD{width:66px;height:66px;right:calc(max(18px,var(--r)) + 107px);bottom:calc(max(18px,var(--b)) + 102px)}
 .tb.cd{color:rgba(255,255,255,.55);border-color:rgba(255,255,255,.22)}
 .tb.cd::before{content:'';position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(rgba(4,8,14,.72) calc(var(--p,1)*1turn),transparent 0)}
@@ -340,7 +345,7 @@ body.touch #ammo{top:calc(max(10px,var(--t)) + 122px)}
   <div id="zone"></div>
   <div id="joy"><i></i></div>
   <div id="jhint">左半邊拖曳＝操控方向</div>
-  <div class="tb" id="bB"><svg class="ic" viewBox="0 0 24 24" data-i="boost"></svg>加速</div>
+  <div class="tb" id="bB" role="button" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" data-i="boost"></svg>加速</div>
   <div class="tb" id="bD"><svg class="ic" viewBox="0 0 24 24" data-i="dodge"></svg>閃避</div>
   <div class="tb" id="bF"><svg class="ic" viewBox="0 0 24 24" data-i="flr"></svg>熱焰彈</div>
   <div class="tb" id="bG"><svg class="ic" viewBox="0 0 24 24" data-i="gun"></svg>機砲</div>
@@ -428,9 +433,9 @@ const QUAL = {
 const SCORE = { dodge: 300, dodgeNear: 500, nearDist: 350, sam: 500, gunSam: 2000, gunHQ: 8000 };
 const HIT_DMG = 52; // 飛彈直接命中的傷害：100 可撐 1 枚，155 可撐 2 枚
 const PLANES = {
-  f16: { name: 'F-16V', sub: '戰隼　單發動機', trait: '飛彈最多', color: '#98a2ab', canopy: '#4a3410', speed: 178, boost: 238, turn: 1.0, pitch: 1.0, dodgeCd: 4, hp: 100, flares: 8, missiles: 6, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.85, 0.15, -2.6]] },
-  m2k: { name: '幻象 2000-5', sub: '三角翼　單發動機', trait: '最耐打', color: '#8796a8', canopy: '#18222c', speed: 188, boost: 252, turn: 0.88, pitch: 0.95, dodgeCd: 5, hp: 155, flares: 8, missiles: 4, gun: '30mm×2', gunAmmo: 250, gunRate: 0.075, gunDmg: 3.4, guns: [[-0.75, -0.35, -1.9], [0.75, -0.35, -1.9]] },
-  idf: { name: 'IDF 經國號', sub: '國機國造　雙發動機', trait: '最靈活、閃避最快', color: '#a3abb2', canopy: '#4a3410', speed: 168, boost: 226, turn: 1.3, pitch: 1.2, dodgeCd: 2, hp: 100, flares: 8, missiles: 4, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.75, 0.35, -3.4]] },
+  f16: { name: 'F-16V BLOCK70', sub: '戰隼　單發動機', trait: '飛彈最多', color: '#98a2ab', canopy: '#4a3410', speed: 178, boost: 238, turn: 1.0, pitch: 1.0, dodgeCd: 4, hp: 100, flares: 8, missiles: 6, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.85, 0.15, -2.6]] },
+  m2k: { name: 'M2000-5', sub: '三角翼　單發動機', trait: '最耐打', color: '#8796a8', canopy: '#18222c', speed: 188, boost: 252, turn: 0.88, pitch: 0.95, dodgeCd: 5, hp: 155, flares: 8, missiles: 4, gun: '30mm×2', gunAmmo: 250, gunRate: 0.075, gunDmg: 3.4, guns: [[-0.75, -0.35, -1.9], [0.75, -0.35, -1.9]] },
+  idf: { name: 'IDF', sub: '國機國造　雙發動機', trait: '最靈活、閃避最快', color: '#a3abb2', canopy: '#4a3410', speed: 168, boost: 226, turn: 1.3, pitch: 1.2, dodgeCd: 2, hp: 100, flares: 8, missiles: 4, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.75, 0.35, -3.4]] },
 };
 const SEEK = 0.22, GIMBAL = 0.55, MRANGE = 3000, MMIN = 250, GRANGE = 1100, BULLET_V = 1000, MSL_DMG = 55;
 
@@ -1084,7 +1089,7 @@ const AudioSys = {
   boom(v = 1) { this.noise(1.8, 0.9 * v, 1100, 50); if (!this.ctx) return; const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(28, t + 0.8); g.gain.setValueAtTime(0.6 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9); o.connect(g).connect(this.master); o.start(t); o.stop(t + 1); },
   launch() { this.noise(1.1, 0.4, 3200, 400, 'bandpass'); },
   ignite() { this.noise(0.55, 0.75, 700, 70); this.noise(1.3, 0.3, 260, 1500, 'bandpass'); },
-  flare() { this.noise(0.3, 0.25, 2600, 900, 'highpass'); },
+  flare() { this.noise(0.22, 0.2, 2600, 900, 'highpass'); this.noise(0.1, 0.22, 900, 160); },
   gun() { this.noise(0.07, 0.17, 2400, 520, 'bandpass'); },
   setMuted(m) { if (this.master) this.master.gain.value = m ? 0 : 0.8; },
 };
@@ -1113,7 +1118,7 @@ for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) document.addEven
 document.addEventListener('visibilitychange', () => { const c = AudioSys.ctx; if (c) (document.hidden ? c.suspend() : c.resume()).catch(() => {}); });
 
 // ================= 遊戲物件 =================
-const P = { pos: new V3(), vel: new V3(), fwd: new V3(0, 0, -1), yaw: 0, pitch: 0, bank: 0, speed: 0, yawRate: 0, pitchRate: 0, hp: 100, maxHp: 100, flares: 8, missiles: 6, gunAmmo: 510, gunIdx: 0, boost: 0, alive: true, g: 0, roll: 0, pitchVis: 0, ign: 0, abOn: false, dodge: { t: -1, dur: 0.8, dir: 0, up: false, cd: 0, last: 1 } };
+const P = { pos: new V3(), vel: new V3(), fwd: new V3(0, 0, -1), yaw: 0, pitch: 0, bank: 0, speed: 0, yawRate: 0, pitchRate: 0, hp: 100, maxHp: 100, flares: 8, missiles: 6, gunAmmo: 510, gunIdx: 0, boost: 0, alive: true, g: 0, roll: 0, pitchVis: 0, ign: 0, abOn: false, salvo: { n: 0, i: 0, t: 0 }, dodge: { t: -1, dur: 0.8, dir: 0, up: false, cd: 0, last: 1 } };
 let plane = null;
 const trails = [new Trail(), new Trail()];
 const missiles = [], flares = [], targets = [], sams = [], burners = [];
@@ -1274,6 +1279,7 @@ function resetPlayerAt(s, keepAmmo = false, rev = false) {
   const d = PLANES[settings.plane];
   const x = cx(s), y = floorY(s) + 70;
   P.pos.set(x, y, -s); P.yaw = Math.atan2(-cxd(s), 1) + (rev ? Math.PI : 0); P.pitch = 0; P.bank = 0; P.yawRate = P.pitchRate = 0;
+  setBoost(false); P.salvo.n = 0;
   P.roll = P.pitchVis = 0; P.dodge.t = -1; P.dodge.cd = 0;
   P.speed = d.speed; P.alive = true; P.hp = P.maxHp = d.hp; P.boost = 0; P.ign = 0; P.abOn = false;
   if (!keepAmmo) { P.flares = d.flares; P.missiles = d.missiles; }
@@ -1367,6 +1373,7 @@ addEventListener('keydown', e => {
   if (e.repeat) { if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); return; }
   keys[e.code] = true;
   if (state === 'play') {
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') setBoost(!inp.boost);
     if (e.code === 'Space') { inp.fire = true; e.preventDefault(); }
     if (e.code === 'KeyF' || e.code === 'KeyK') inp.flare = true;
     if (e.code === 'KeyE' || e.code === 'KeyL') inp.dodge = true;
@@ -1411,7 +1418,9 @@ holdBtn($('bM'), () => { if (state === 'play') inp.fire = true; });
 holdBtn($('bF'), () => { if (state === 'play') inp.flare = true; });
 holdBtn($('bG'), () => { inp.gun = true; }, () => { inp.gun = false; });
 holdBtn($('bD'), () => { if (state === 'play') inp.dodge = true; });
-holdBtn($('bB'), () => { inp.boost = true; }, () => { inp.boost = false; });
+// 加速：按一下開、再按一下關
+function setBoost(on) { inp.boost = on; const b = $('bB'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.lastChild.textContent = on ? '加速中' : '加速'; }
+$('bB').addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'play' || state === 'intro') setBoost(!inp.boost); });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
 
@@ -1591,23 +1600,37 @@ function launchEnemyMissile(from) {
   smoke.emit(start.x, start.y, start.z, 0, 4, 0, 3, 10, 40, COL.sm, COL.sm2, 0.7, 1, 2);
   AudioSys.noise(0.8, 0.25, 1800, 300, 'bandpass');
 }
+const SALVO = 5, SALVO_GAP = 0.11; // 用一次熱焰彈＝左右交替連續拋出 5 顆，每顆間隔 0.11 秒
 function dropFlares() {
   if (P.flares <= 0 || G.t - G.lastFlare < 1.0) return;
-  P.flares--; G.flaresUsed++; G.lastFlare = G.t; AudioSys.flare();
-  const made = [];
-  for (let i = 0; i < 4; i++) {
-    const side = i % 2 ? 1 : -1;
-    const v = P.vel.clone().multiplyScalar(0.55).add(new V3(-Math.cos(P.yaw) * side * rand(14, 26), rand(-8, 4), Math.sin(P.yaw) * side * rand(14, 26)));
-    const f = { pos: P.pos.clone().addScaledVector(P.fwd, -6), vel: v, life: rand(2.6, 3.4), alive: true, emit: 0 };
-    flares.push(f); made.push(f);
+  P.flares--; G.flaresUsed++; G.lastFlare = G.t;
+  P.salvo.n = SALVO; P.salvo.i = 0; P.salvo.t = 0;
+}
+function updateSalvo(dt) {
+  const S = P.salvo; if (S.n <= 0) return;
+  S.t -= dt;
+  while (S.n > 0 && S.t <= 0) {
+    S.t += SALVO_GAP; S.n--;
+    const side = S.i % 2 ? 1 : -1, k = S.i++, rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw), out = side * (13 + k * 2.2 + rand(-1, 1));
+    const pos = plane.grp.localToWorld(new V3(side * 1.1, -0.6, 2.2));
+    const vel = P.vel.clone().multiplyScalar(0.99); vel.x += rx * out; vel.z += rz * out; vel.y += rand(-1, 3);
+    const f = { pos, vel, life: rand(2.6, 3.2), age: 0, alive: true, trail: 0, seed: rand(0, 6) };
+    flares.push(f); AudioSys.flare();
+    for (let n = 0; n < 5; n++) { const v = tmp3.randomDirection().multiplyScalar(rand(3, 9)); fire.emit(pos.x, pos.y, pos.z, vel.x + v.x, vel.y + v.y, vel.z + v.z, rand(0.12, 0.25), 1.6, 0.4, COL.fl0, COL.f1, 1, 0.5, 0); }
+    // 第一顆拋出時決定來襲飛彈有沒有被騙走
+    if (k === 0) for (const m of missiles) if (m.owner === 'enemy' && m.target === P && m.pos.distanceTo(P.pos) < 2200 && Math.random() < 0.82) m.target = f;
   }
-  for (const m of missiles) if (m.owner === 'enemy' && m.target === P && m.pos.distanceTo(P.pos) < 2200 && Math.random() < 0.82) m.target = made[Math.floor(Math.random() * made.length)];
 }
 function updateFlares(dt) {
   for (let i = flares.length - 1; i >= 0; i--) {
-    const f = flares[i]; f.life -= dt; f.vel.multiplyScalar(Math.exp(-1.1 * dt)); f.vel.y -= 12 * dt; f.pos.addScaledVector(f.vel, dt);
-    f.emit += dt;
-    while (f.emit > 0.016) { f.emit -= 0.016; fire.emit(f.pos.x, f.pos.y, f.pos.z, 0, 0, 0, 0.18, 7, 2, COL.fl0, COL.fl1, 1, 0, 0); smoke.emit(f.pos.x, f.pos.y, f.pos.z, rand(-1, 1), rand(0, 2), rand(-1, 1), rand(1.5, 2.5), 1.2, 6, COL.sm, COL.sm2, 0.45, 0.6, 1); }
+    const f = flares[i]; tmp2.copy(f.pos);
+    f.life -= dt; f.vel.multiplyScalar(Math.exp(-(0.1 + 0.5 * Math.min(1.6, f.age += dt)) * dt)); f.vel.y -= 11 * dt; f.pos.addScaledVector(f.vel, dt);
+    // 火球跟著熱焰彈走，後面拖出一條白煙
+    const b = Math.min(1, f.life * 1.6), w = 1 + 0.18 * Math.sin(f.life * 70 + f.seed), v = f.vel;
+    fire.emit(f.pos.x, f.pos.y, f.pos.z, v.x, v.y, v.z, 0.05, 5.2 * w * b, 4 * b, COL.fl1, COL.f1, 0.75, 0, 0);
+    fire.emit(f.pos.x, f.pos.y, f.pos.z, v.x, v.y, v.z, 0.05, 2 * w * b, 1.7 * b, COL.fl0, COL.fl0, 1, 0, 0);
+    f.trail += dt;
+    while (f.trail > 0.014) { f.trail -= 0.014; tmp.copy(f.pos).addScaledVector(v, -f.trail); smoke.emit(tmp.x, tmp.y, tmp.z, v.x * 0.86 + rand(-0.8, 0.8), v.y * 0.5 + rand(-0.5, 0.8), v.z * 0.86 + rand(-0.8, 0.8), rand(0.9, 1.5), 1.1, rand(5, 8), COL.sm, COL.sm2, 0.5, 0.9, 0.8); }
     if (f.life <= 0) { f.alive = false; flares.splice(i, 1); }
   }
 }
@@ -1728,7 +1751,7 @@ function updatePlay(dt) {
   let ix = clamp(inp.jx + inp.kx, -1, 1), iy = clamp(inp.jy + inp.ky, -1, 1);
   if (settings.invert) iy = -iy;
   if (window.__CS && window.__CS.auto) [ix, iy] = autopilot(window.__CS.autoAlt || 60, 300, G.phase === 'out' && (G.turned = G.turned || -P.pos.z > 13050));
-  const boostOn = !!(inp.boost || keys.ShiftLeft || keys.ShiftRight), brakeOn = !!keys.KeyQ;
+  const boostOn = inp.boost, brakeOn = !!keys.KeyQ;
   updateFlight(dt, ix, iy, boostOn, brakeOn);
   const s = -P.pos.z, gh = groundH(P.pos.x, P.pos.z);
   if (P.pos.y < gh + 1.2) { crash('撞上地形'); return; }
@@ -1803,6 +1826,7 @@ function updatePlay(dt) {
   fireGun(dt, !!(inp.gun || inp.gunMouse || keys.KeyJ || keys.KeyX));
   if (inp.fire) firePlayerMissile();
   if (inp.flare) dropFlares();
+  updateSalvo(dt);
   inp.fire = inp.flare = false;
   if (mainTarget.alive && P.missiles === 0 && P.gunAmmo === 0 && !bullets.length && !missiles.some(m => m.owner === 'player')) { G.noMslT += dt; if (G.noMslT > 2.5) { fail('彈藥用盡'); return; } }
   // 任務結果
@@ -1927,8 +1951,8 @@ $('iseg').addEventListener('click', e => { const b = e.target.closest('button');
 function renderKeys() {
   const up = settings.invert ? '俯衝' : '拉高', dn = settings.invert ? '拉高' : '俯衝';
   $('keys').innerHTML = isTouch
-    ? `<span style="grid-column:1/-1"><b>左半邊拖曳</b>　操控方向（上推＝${up}）　<b>加速</b>　按住開後燃器　<b>機砲</b>　按住連射</span>`
-    : `<span><b>W / ↑</b>　${up}</span><span><b>S / ↓</b>　${dn}</span><span><b>A D / ← →</b>　轉向</span><span><b>Shift</b>　後燃器加速</span><span><b>Q</b>　減速</span><span><b>空白鍵</b>　發射飛彈</span><span><b>J／滑鼠左鍵</b>　機砲（按住）</span><span><b>F</b>　熱焰彈</span><span><b>E</b>　閃避（搭配方向：左右側滾、上拉升）</span><span><b>Esc</b>　暫停</span>`;
+    ? `<span style="grid-column:1/-1"><b>左半邊拖曳</b>　操控方向（上推＝${up}）　<b>加速</b>　按一下開、再按一下關　<b>機砲</b>　按住連射</span>`
+    : `<span><b>W / ↑</b>　${up}</span><span><b>S / ↓</b>　${dn}</span><span><b>A D / ← →</b>　轉向</span><span><b>Shift</b>　加速開／關</span><span><b>Q</b>　減速</span><span><b>空白鍵</b>　發射飛彈</span><span><b>J／滑鼠左鍵</b>　機砲（按住）</span><span><b>F</b>　熱焰彈</span><span><b>E</b>　閃避（搭配方向：左右側滾、上拉升）</span><span><b>Esc</b>　暫停</span>`;
 }
 $('toBrief').addEventListener('click', () => { AudioSys.init(); setState('brief'); });
 $('backMenu').addEventListener('click', () => setState('menu'));
@@ -2175,7 +2199,7 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ plane: settings.plane, quality: settings.quality, invert: settings.invert, muted: settings.muted }));
 if (hot && hot.ready) { try { hot.ready(boot); } catch (e) { boot({}); } setTimeout(() => boot(hot.data || {}), 1500); } else boot(hot && hot.data || {});
 
-window.__CS = { hitBuilding, Music, AudioSys, hit: damageTarget, modelTpl, scene, plane: () => plane, updateChaseCam, doDodge, inp, gunSol, bullets, takeShot, explodeAt: explode, P, G, state: () => state, setState, terrainH, groundH, cx, floorY, autopilot, updateFlight, startMission, step, render, mainTarget: () => mainTarget, sams, camera, renderer, settings, resetPlayerAt, crash, missiles, firePlayerMissile, dropFlares, lock, setPlane };
+window.__CS = { setBoost, flares, hitBuilding, Music, AudioSys, hit: damageTarget, modelTpl, scene, plane: () => plane, updateChaseCam, doDodge, inp, gunSol, bullets, takeShot, explodeAt: explode, P, G, state: () => state, setState, terrainH, groundH, cx, floorY, autopilot, updateFlight, startMission, step, render, mainTarget: () => mainTarget, sams, camera, renderer, settings, resetPlayerAt, crash, missiles, firePlayerMissile, dropFlares, lock, setPlane };
 }
 </script>
 </div>
