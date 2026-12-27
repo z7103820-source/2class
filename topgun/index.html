@@ -295,7 +295,7 @@ body.touch #ammo{top:calc(max(10px,var(--t)) + 122px)}
 <section id="hud" class="cjk">
   <div class="h-tl"><b id="hName">F-16V</b><div class="hpb"><i id="hHp"></i></div><div id="stl">被發現距離 <b id="hDet">0.9</b> km<br><span id="hLowW">低空加分 <b id="hLow">0</b></span></div></div>
   <div class="h-tc"><div id="hObj">前往目標</div><div class="prog" id="hProg"><i id="hProgI"></i></div></div>
-  <div class="h-tr"><button id="bCam" aria-label="切換視角"><svg class="ic" viewBox="0 0 24 24" data-i="cam"></svg></button><button id="bSnd" aria-label="聲音"><svg class="ic" viewBox="0 0 24 24" data-i="snd"></svg></button><button id="bPause" aria-label="暫停"><svg class="ic" viewBox="0 0 24 24" data-i="pause"></svg></button></div>
+  <div class="h-tr"><button id="bSnd" aria-label="聲音"><svg class="ic" viewBox="0 0 24 24" data-i="snd"></svg></button><button id="bPause" aria-label="暫停"><svg class="ic" viewBox="0 0 24 24" data-i="pause"></svg></button></div>
   <div class="tape" id="spd">速度 km/h<b id="hSpd">0</b></div>
   <div class="tape" id="alt">高度 m<b id="hAlt">0</b><div class="ceil" id="hCeil"><i id="hCeilI"></i></div><div style="margin-top:4px">雷達上限</div></div>
   <div id="td"><b id="tdHp"><s></s></b><span id="tdL"></span></div>
@@ -391,7 +391,7 @@ const ICONS = {
   next: '<path d="M6 5l7 7-7 7M13 5l7 7-7 7"/>', low: '<path d="M2 20l6-8 4 5 4-6 6 9zM3 5h13M12.500 1.800L16 5l-3.500 3.200"/>', dodge: '<path d="M4.500 13a7.500 7.500 0 1 0 2.600-6.700M7.500 2.500l-.6 4.200 4.200.6"/><path d="M8.500 13h7M12 10v6"/>',
   msl: '<path d="M8.500 15.500L17.800 6.200c1.300-1.300 2.700-3.200 2.700-3.200s-1.900 1.400-3.200 2.700L8 15zM10.500 9.500L6 11l-1.500 3 4-.2M14.500 13.500L13 18l-3 1.500.2-4M6.500 17.500L3 21"/>', gun: '<circle cx="12" cy="12" r="6.500"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
   ret: '<path d="M6 21V9.500a5.500 5.500 0 0 1 11 0V18M12.800 14L17 18.200 21.200 14"/>', cp: '<path d="M6 21.500V3M6 4h12l-3 4 3 4H6"/>', flr: '<path d="M12 2.500v5M12 16.500v5M2.500 12h5M16.500 12h5M5.300 5.300l3.500 3.500M15.200 15.200l3.500 3.500M18.700 5.300l-3.500 3.500M8.800 15.200l-3.500 3.500"/>',
-  boost: '<path d="M5 12.500l7-7 7 7M5 19.500l7-7 7 7"/>', cam: '<path d="M3 7.500h4.500L9.500 4.500h5l2 3H21V19H3z"/><circle cx="12" cy="13" r="3.500"/>', snd: '<path d="M3.500 9v6h4l5 4V5l-5 4zM16 9a4.200 4.200 0 0 1 0 6M18.700 6.300a8 8 0 0 1 0 11.400"/>', pause: '<path d="M8 5v14M16 5v14"/>',
+  boost: '<path d="M5 12.500l7-7 7 7M5 19.500l7-7 7 7"/>', snd: '<path d="M3.500 9v6h4l5 4V5l-5 4zM16 9a4.200 4.200 0 0 1 0 6M18.700 6.300a8 8 0 0 1 0 11.400"/>', pause: '<path d="M8 5v14M16 5v14"/>',
 };
 document.querySelectorAll('[data-i]').forEach(e => { e.innerHTML = ICONS[e.dataset.i]; });
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
@@ -417,7 +417,7 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem('cs_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('cs_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const settings = { plane: LS.get('plane', 'f16'), quality: LS.get('quality', isTouch ? 'med' : 'high'), invert: LS.get('invert', false), muted: LS.get('muted', false), music: LS.get('music', true), cam: 0 };
+const settings = { plane: LS.get('plane', 'f16'), quality: LS.get('quality', isTouch ? 'med' : 'high'), invert: LS.get('invert', false), muted: LS.get('muted', false), music: LS.get('music', true) };
 const QUAL = {
   low: { pr: 1, shadow: 0, bloom: false, dense: 7, ds: 16 },
   med: { pr: Math.min(devicePixelRatio || 1, 1.5), shadow: 1024, bloom: false, dense: 5, ds: 12.5 },
@@ -1370,7 +1370,6 @@ addEventListener('keydown', e => {
     if (e.code === 'Space') { inp.fire = true; e.preventDefault(); }
     if (e.code === 'KeyF' || e.code === 'KeyK') inp.flare = true;
     if (e.code === 'KeyE' || e.code === 'KeyL') inp.dodge = true;
-    if (e.code === 'KeyC') toggleCam();
     if (e.code === 'Escape' || e.code === 'KeyP') pauseGame();
   } else if (state === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) resumeGame();
   if (e.code.startsWith('Arrow')) e.preventDefault();
@@ -1848,17 +1847,16 @@ function updatePlaneFX(dt, cam) {
   if (agl < 30 && Math.random() < 0.8) { const g = groundH(P.pos.x, P.pos.z); smoke.emit(P.pos.x + rand(-6, 6), g + 1, P.pos.z + 10, rand(-8, 8), rand(2, 6), rand(-2, 8), rand(1.5, 2.5), 4, 20, COL.dust, COL.dust2, 0.45 * (1 - agl / 30), 1.2, 1); }
 }
 const camUp = new V3();
-function toggleCam() { settings.cam = (settings.cam + 1) % 2; }
 function updateChaseCam(dt, snap = false) {
-  const off = settings.cam === 0 ? [0, 5.8, 23 + P.boost * 2.5] : [0, 3.3, 14.5 + P.boost * 1.5];
-  const cy = Math.cos(P.yaw), sy = Math.sin(P.yaw), pp = P.pitch * 0.55;
+  const off = [0, 3.3, 14.5 + P.boost * 1.5]; // 固定的近距離視角：高 3.3、後 14.5 公尺，加速時稍微拉遠
+  const cy = Math.cos(P.yaw), sy = Math.sin(P.yaw), pp = P.pitch * 0.95;
   const back = off[2] * Math.cos(pp) , up = off[1] - off[2] * Math.sin(pp);
   tmp.set(P.pos.x + sy * back, P.pos.y + up, P.pos.z + cy * back);
   if (snap) camState.pos.copy(tmp); else { camState.pos.addScaledVector(P.vel, dt).lerp(tmp, 1 - Math.exp(-7 * dt)); } // 先跟著飛機平移再平滑，距離才不會隨速度拉遠
   // 避免穿進地形
   const g = groundH(camState.pos.x, camState.pos.z) + 3; if (camState.pos.y < g) camState.pos.y = g;
   camera.position.copy(camState.pos);
-  tmp2.copy(P.pos).addScaledVector(P.fwd, 70).y += settings.cam === 0 ? 4.5 : 2.6;
+  tmp2.copy(P.pos).addScaledVector(P.fwd, 70).y += 2.6;
   camState.look.copy(tmp2);
   camUp.set(0, 1, 0).applyAxisAngle(P.fwd, P.bank * 0.28);
   camera.up.copy(camUp);
@@ -1930,13 +1928,12 @@ function renderKeys() {
   const up = settings.invert ? '俯衝' : '拉高', dn = settings.invert ? '拉高' : '俯衝';
   $('keys').innerHTML = isTouch
     ? `<span style="grid-column:1/-1"><b>左半邊拖曳</b>　操控方向（上推＝${up}）　<b>加速</b>　按住開後燃器　<b>機砲</b>　按住連射</span>`
-    : `<span><b>W / ↑</b>　${up}</span><span><b>S / ↓</b>　${dn}</span><span><b>A D / ← →</b>　轉向</span><span><b>Shift</b>　後燃器加速</span><span><b>Q</b>　減速</span><span><b>空白鍵</b>　發射飛彈</span><span><b>J／滑鼠左鍵</b>　機砲（按住）</span><span><b>F</b>　熱焰彈</span><span><b>E</b>　閃避（搭配方向：左右側滾、上拉升）</span><span><b>C</b>　切換視角　<b>Esc</b> 暫停</span>`;
+    : `<span><b>W / ↑</b>　${up}</span><span><b>S / ↓</b>　${dn}</span><span><b>A D / ← →</b>　轉向</span><span><b>Shift</b>　後燃器加速</span><span><b>Q</b>　減速</span><span><b>空白鍵</b>　發射飛彈</span><span><b>J／滑鼠左鍵</b>　機砲（按住）</span><span><b>F</b>　熱焰彈</span><span><b>E</b>　閃避（搭配方向：左右側滾、上拉升）</span><span><b>Esc</b>　暫停</span>`;
 }
 $('toBrief').addEventListener('click', () => { AudioSys.init(); setState('brief'); });
 $('backMenu').addEventListener('click', () => setState('menu'));
 $('takeoff').addEventListener('click', () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} AudioSys.init(); startMission(); });
 $('bPause').addEventListener('click', () => pauseGame());
-$('bCam').addEventListener('click', () => toggleCam());
 $('bSnd').addEventListener('click', () => setMuted(!settings.muted));
 $('pResume').addEventListener('click', () => resumeGame());
 $('pCp').addEventListener('click', () => { continueFromCP(); });
