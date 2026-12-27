@@ -47,7 +47,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     st.style.width = W + 'px'; st.style.height = H + 'px';
     st.style.transform = rot ? 'translateX(' + w + 'px) rotate(90deg)' : 'translateZ(0)';
     st.style.setProperty('--vw', W / 100 + 'px'); st.style.setProperty('--vh', H / 100 + 'px');
-    st.classList.toggle('rot', rot); st.classList.toggle('short', H <= 470); st.classList.toggle('tiny', H <= 360); st.classList.toggle('slim', W < 620);
+    st.classList.toggle('rot', rot); st.classList.toggle('short', H <= 470); st.classList.toggle('tiny', H <= 360); st.classList.toggle('low', H <= 400); st.classList.toggle('slim', W < 620);
     if (window.__onLayout) window.__onLayout();
   };
   // iPhone 轉向後尺寸常常晚一點才正確，所以多量幾次
@@ -267,7 +267,7 @@ body.touch .ceil{height:56px}
 @keyframes blink{50%{opacity:.35}}
 #radio{position:absolute;bottom:calc(max(14px,var(--b)) + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(640px,calc(78*var(--vw)));color:#fff;background:rgba(0,0,0,.55);padding:7px 14px;border-radius:8px;font-size:15px;opacity:0;transition:opacity .3s;text-align:center;text-shadow:none}
 #radio.on{opacity:1}
-body.touch #radio{bottom:calc(max(14px,var(--b)) + 4px);left:max(14px,var(--l));transform:none;max-width:calc(40*var(--vw));text-align:left;font-size:14px}
+body.touch #radio{bottom:calc(max(14px,var(--b)) + 52px);left:max(20px,var(--l));transform:none;max-width:calc(44*var(--vw));text-align:left;font-size:14px}
 #stl{font-size:12px;margin-top:6px;line-height:1.5}
 #stl b{font:800 16px/1 SC,sans-serif}
 #stl .on{color:#ffd23a}
@@ -297,7 +297,7 @@ body.touch #ammo{top:calc(max(10px,var(--t)) + 122px)}
   <div class="h-tc"><div id="hObj">前往目標</div><div class="prog" id="hProg"><i id="hProgI"></i></div></div>
   <div class="h-tr"><button id="bSnd" aria-label="聲音"><svg class="ic" viewBox="0 0 24 24" data-i="snd"></svg></button><button id="bPause" aria-label="暫停"><svg class="ic" viewBox="0 0 24 24" data-i="pause"></svg></button></div>
   <div class="tape" id="spd">速度 km/h<b id="hSpd">0</b></div>
-  <div class="tape" id="alt">高度 m<b id="hAlt">0</b><div class="ceil" id="hCeil"><i id="hCeilI"></i></div><div style="margin-top:4px">雷達上限</div></div>
+  <div class="tape" id="alt">高度 m<b id="hAlt">0</b><div class="ceil" id="hCeil"><i id="hCeilI"></i></div><div class="cl">雷達上限</div></div>
   <div id="td"><b id="tdHp"><s></s></b><span id="tdL"></span></div>
   <div id="dia"></div>
   <div id="seekC"></div>
@@ -321,11 +321,13 @@ body.touch #ammo{top:calc(max(10px,var(--t)) + 122px)}
 #zone{position:absolute;left:0;top:64px;bottom:0;width:52%}
 #joy{position:absolute;left:0;top:0;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(255,255,255,.38);background:rgba(255,255,255,.07);display:none;pointer-events:none}
 #joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(255,255,255,.42)}
-#jhint{position:absolute;left:calc(max(14px,var(--l)) + 84px);top:calc(max(10px,var(--t)) + 244px);color:rgba(255,255,255,.75);font-size:14px;transition:opacity .6s;pointer-events:none}
-#stage.tiny #jhint{top:calc(max(10px,var(--t)) + 74px)}
-#stage.tiny #radio{margin-left:80px}
-#stage:not(.short) #bB{top:auto;bottom:calc(max(18px,var(--b)) + 92px)}
-#stage:not(.short) #jhint{top:auto;bottom:calc(max(18px,var(--b)) + 116px)}
+#jhint{position:absolute;left:max(24px,var(--l));bottom:max(24px,var(--b));color:rgba(255,255,255,.75);font-size:14px;transition:opacity .6s;pointer-events:none}
+/* 很矮的畫面：高度條移到數字左邊，讓出加速鍵的位置 */
+.tape .cl{margin-top:4px}
+#stage.low #alt .ceil{position:absolute;right:calc(100% + 2px);top:2px;height:44px;margin:0}
+#stage.low #alt .cl{position:absolute;right:calc(100% + 18px);top:0;margin:0;white-space:nowrap}
+#stage.tiny #jhint{bottom:auto;left:calc(max(14px,var(--l)) + 84px);top:calc(max(10px,var(--t)) + 74px)}
+body.touch #stage.tiny #radio{bottom:calc(max(14px,var(--b)) + 4px)}
 .tb{position:absolute;border-radius:50%;background:rgba(8,14,26,.5);border:2px solid rgba(255,255,255,.45);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:900 14px/1.1 var(--hd);touch-action:none}
 .tb .ic{width:24px;height:24px}
 #bM .ic,#bG .ic{width:30px;height:30px}
@@ -333,7 +335,7 @@ body.touch #ammo{top:calc(max(10px,var(--t)) + 122px)}
 #bM{width:90px;height:90px;right:max(18px,var(--r));bottom:max(18px,var(--b))}
 #bG{width:80px;height:80px;right:calc(max(18px,var(--r)) + 100px);bottom:calc(max(18px,var(--b)) + 5px)}
 #bF{width:64px;height:64px;right:calc(max(18px,var(--r)) + 192px);bottom:calc(max(18px,var(--b)) + 13px)}
-#bB{width:68px;height:68px;left:max(14px,var(--l));top:calc(max(10px,var(--t)) + 220px)}
+#bB{width:66px;height:66px;right:calc(max(18px,var(--r)) + 12px);bottom:calc(max(18px,var(--b)) + 102px)}
 #bB.on{color:#241000;background:linear-gradient(180deg,#ffd68c,#ff8f2e);border-color:#ffe2ae;box-shadow:0 0 0 3px rgba(255,150,50,.35),0 0 24px rgba(255,130,30,.8)}
 #bD{width:66px;height:66px;right:calc(max(18px,var(--r)) + 107px);bottom:calc(max(18px,var(--b)) + 102px)}
 .tb.cd{color:rgba(255,255,255,.55);border-color:rgba(255,255,255,.22)}
