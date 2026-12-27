@@ -1715,7 +1715,7 @@ function setState(s) {
   $('touch').classList.toggle('on', isTouch && (s === 'play' || s === 'intro'));
   $('bars').classList.toggle('on', s === 'intro' || s === 'win' || s === 'menu');
   if (s === 'menu') show('menu'); else if (s === 'brief') show('brief'); else if (s === 'pause') show('pause'); else if (!playing) show(null); else show(null);
-  if (s === 'menu' || s === 'brief') timeScale = 1;
+  if (s !== 'win' && s !== 'pause') timeScale = 1; // 過關慢動作只屬於過關畫面，離開就恢復正常速度
 }
 const STATS = [
   ['速度', d => (d.boost - 200) / 55, d => Math.round(d.boost * 3.6) + ' km/h', d => d.boost],
@@ -1764,7 +1764,7 @@ function fullReset() {
     t.dome.material = TGT_MAT.white; t.dome.scale.y = 1; t.bunker.material = TGT_MAT.camo; t.bunker.scale.y = 1; t.bunker.position.y = 4.5; t.tower.rotation.z = 0; t.tower.position.y = 11; t.dish.visible = true; t.lights.forEach(l => l.visible = true);
   }
   burners.length = 0; smoke.clear(); fire.clear();
-  Object.assign(G, { phase: 'in', rcp: CPS.length, low: 0, lowRate: 0, detR: 2600, msg: '', msgC: '', msgT: 0, sawTarget: false, sawT: 0, dodges: 0, gunHitMsg: false, t: 0, cp: 0, flaresUsed: 0, samKills: 0, damage: 0, detect: 0, radarCd: 0, flakT: 0, oob: 0, destroyedT: -1, radioDone: new Set(), lastFlare: -9, noMslT: 0, warnedRadar: false, winT: 0 });
+  Object.assign(G, { turned: false, endShown: false, phase: 'in', rcp: CPS.length, low: 0, lowRate: 0, detR: 2600, msg: '', msgC: '', msgT: 0, sawTarget: false, sawT: 0, dodges: 0, gunHitMsg: false, t: 0, cp: 0, flaresUsed: 0, samKills: 0, damage: 0, detect: 0, radarCd: 0, flakT: 0, oob: 0, destroyedT: -1, radioDone: new Set(), lastFlare: -9, noMslT: 0, warnedRadar: false, winT: 0 });
   radioQ = []; radioT = 0; radioEl.classList.remove('on');
 }
 function startMission() {
