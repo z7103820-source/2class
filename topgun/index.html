@@ -118,12 +118,11 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .ph b{display:block;font-size:17px;line-height:1.2}
 .ph em{font-style:normal;color:var(--org);font-size:13px;font-weight:700}
 .pl{font-size:13px;color:#aab8c8;white-space:nowrap}
-.st{display:grid;grid-template-columns:minmax(0,1fr) 4.9em;align-items:center;gap:6px;padding:0 10px;font-size:12px;color:#c4d0dc}
-.st small{font-size:12px;white-space:nowrap;text-align:right}
-.st.top s{background:#ffd23a}.st.top small{color:#ffd23a;font-weight:700}
+.st{padding:0 10px}
+.st.top s{background:#ffd23a}
 .pe{height:5px}
 .optrow{display:flex;flex-wrap:wrap;gap:8px 22px}
-.st i{height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;display:block}
+.st i{height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;display:block}
 .st i s{display:block;height:100%;background:var(--org)}
 .opt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .opt>span{width:3em;color:#aab8c8}
@@ -137,7 +136,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .hint:empty{display:none}
 .hint a{color:var(--org)}
 .tips{flex:1 1 230px;display:flex;flex-direction:column;gap:3px}
-#stage.short .mw{gap:8px}#stage.short .mw .logo{font-size:34px}#stage.short .mw{width:100%}#stage.short .planes{width:min(500px,calc(61*var(--vw) - 24px))}#stage.short.slim .planes{width:min(500px,100%)}#stage.short .tips{max-width:430px}#stage.short .planes{column-gap:6px;row-gap:3px}#stage.short .ph{padding:6px 8px 1px}#stage.short .ph b{font-size:15.5px}#stage.short .ph em{font-size:12px}#stage.short .st{padding:0 8px;gap:5px}#stage.short .st small{font-size:11.5px}#stage.short .st,#stage.short .pl{line-height:1.35}#stage.short .opt{gap:6px}#stage.short .opt>span{width:auto}#stage.short .optrow{gap:6px 12px}#stage.short .mrow{gap:10px}#stage.short .hint{font-size:12px;line-height:1.35}#stage.short .seg{padding:2px;gap:2px;flex-wrap:nowrap}#stage.short .seg button{min-height:34px;padding:5px 9px;font-size:13px}#stage.short .go,#stage.short .ghost{min-height:44px;padding:9px 22px}
+#stage.short .mw{gap:8px}#stage.short .mw .logo{font-size:34px}#stage.short .mw{width:100%}#stage.short .planes{width:min(500px,calc(61*var(--vw) - 24px))}#stage.short.slim .planes{width:min(500px,100%)}#stage.short .tips{max-width:430px}#stage.short .planes{column-gap:6px;row-gap:3px}#stage.short .ph{padding:6px 8px 1px}#stage.short .ph b{font-size:15.5px}#stage.short .ph em{font-size:12px}#stage.short .st{padding:0 8px}#stage.short .pl{line-height:1.35}#stage.short .opt{gap:6px}#stage.short .opt>span{width:auto}#stage.short .optrow{gap:6px 12px}#stage.short .mrow{gap:10px}#stage.short .hint{font-size:12px;line-height:1.35}#stage.short .seg{padding:2px;gap:2px;flex-wrap:nowrap}#stage.short .seg button{min-height:34px;padding:5px 9px;font-size:13px}#stage.short .go,#stage.short .ghost{min-height:44px;padding:9px 22px}
 #stage.tiny .mw{gap:5px;padding:0 2px}#stage.tiny .mw .tag{display:none}#stage.tiny .mw .logo{font-size:27px}#stage.tiny .planes{row-gap:1px}#stage.tiny .pe{height:2px}#stage.tiny .seg{padding:2px}#stage.tiny .seg button{min-height:32px;padding:4px 11px}#stage.tiny .mw .hint{font-size:12px;line-height:1.35}
 </style>
 <section id="menu" class="scr cjk">
@@ -372,11 +371,11 @@ const QUAL = {
   high: { pr: Math.min(devicePixelRatio || 1, 2), shadow: 2048, bloom: true, dense: 4, ds: 12.5 },
 };
 
-const HIT_DMG = 52; // 飛彈直接命中的傷害：100 可撐 1 枚，155 可撐 2 枚
+const HIT_DMG = 52; // 飛彈直接命中的傷害：155 可撐 2 枚，205 可撐 3 枚
 const PLANES = {
-  f16: { name: 'F-16V', sub: '戰隼 Viper', trait: '飛彈最多', color: '#98a2ab', canopy: '#4a3410', speed: 178, boost: 238, turn: 1.0, pitch: 1.0, dodgeCd: 4, hp: 100, flares: 8, missiles: 6, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.85, 0.15, -2.6]] },
-  m2k: { name: '幻象 2000-5', sub: 'Mirage 2000-5', trait: '最耐打', color: '#8796a8', canopy: '#18222c', speed: 188, boost: 252, turn: 0.88, pitch: 0.95, dodgeCd: 5, hp: 155, flares: 8, missiles: 4, gun: '30mm×2', gunAmmo: 250, gunRate: 0.075, gunDmg: 3.4, guns: [[-0.75, -0.35, -1.9], [0.75, -0.35, -1.9]] },
-  idf: { name: 'IDF 經國號', sub: 'F-CK-1', trait: '最靈活、閃避最快', color: '#a3abb2', canopy: '#4a3410', speed: 168, boost: 226, turn: 1.3, pitch: 1.2, dodgeCd: 2, hp: 100, flares: 8, missiles: 4, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.75, 0.35, -3.4]] },
+  f16: { name: 'F-16V', sub: '戰隼 Viper', trait: '飛彈最多', color: '#98a2ab', canopy: '#4a3410', speed: 178, boost: 238, turn: 1.0, pitch: 1.0, dodgeCd: 4, hp: 155, flares: 8, missiles: 6, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.85, 0.15, -2.6]] },
+  m2k: { name: '幻象 2000-5', sub: 'Mirage 2000-5', trait: '最耐打', color: '#8796a8', canopy: '#18222c', speed: 188, boost: 252, turn: 0.88, pitch: 0.95, dodgeCd: 5, hp: 205, flares: 8, missiles: 4, gun: '30mm×2', gunAmmo: 250, gunRate: 0.075, gunDmg: 3.4, guns: [[-0.75, -0.35, -1.9], [0.75, -0.35, -1.9]] },
+  idf: { name: 'IDF 經國號', sub: 'F-CK-1', trait: '最靈活、閃避最快', color: '#a3abb2', canopy: '#4a3410', speed: 168, boost: 226, turn: 1.3, pitch: 1.2, dodgeCd: 2, hp: 155, flares: 8, missiles: 4, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.75, 0.35, -3.4]] },
 };
 const SEEK = 0.22, GIMBAL = 0.55, MRANGE = 3000, MMIN = 250, GRANGE = 1100, BULLET_V = 1000, MSL_DMG = 55;
 
@@ -1765,23 +1764,23 @@ function setState(s) {
   if (s === 'menu') show('menu'); else if (s === 'brief') show('brief'); else if (s === 'pause') show('pause'); else if (!playing) show(null); else show(null);
   if (s !== 'win' && s !== 'pause') timeScale = 1; // 過關慢動作只屬於過關畫面，離開就恢復正常速度
 }
-// 名稱、長條比例、顯示文字、比較用數值（越大越好）
+// 名稱、長條比例、比較用數值（越大越好）；選單只畫長條，不寫數字
 const STATS = [
-  ['飛彈', d => (d.missiles - 2) / 4, d => d.missiles + ' 枚', d => d.missiles],
-  ['耐久', d => (d.hp - 45) / 110, d => `可撐 ${Math.ceil(d.hp / HIT_DMG) - 1} 枚`, d => d.hp],
-  ['機動', d => (d.turn - 0.74) / 0.56, d => d.turn >= 1.1 ? '最靈活' : d.turn >= 0.98 ? '標準' : '迴轉大', d => d.turn],
-  ['閃避', d => 1 - (d.dodgeCd - 2) / 4, d => d.dodgeCd + ' 秒一次', d => -d.dodgeCd],
-  ['速度', d => (d.boost - 200) / 52, d => Math.round(d.boost * 3.6) + ' km/h', d => d.boost],
-  ['機砲', d => (d.gunDmg / d.gunRate - 12) / 34, d => d.gun, d => d.gunDmg / d.gunRate],
+  ['飛彈', d => (d.missiles - 2) / 4, d => d.missiles],
+  ['耐久', d => (d.hp - 80) / 125, d => d.hp],
+  ['機動', d => (d.turn - 0.74) / 0.56, d => d.turn],
+  ['閃避', d => 1 - (d.dodgeCd - 2) / 4, d => -d.dodgeCd],
+  ['速度', d => (d.boost - 200) / 52, d => d.boost],
+  ['機砲', d => (d.gunDmg / d.gunRate - 12) / 34, d => d.gunDmg / d.gunRate],
 ];
 let menuAB = 0; // 選單換機型時點一下後燃器展示
 function renderPlanes() {
   const all = Object.values(PLANES), at = (r, c) => `style="grid-row:${r};grid-column:${c}"`, box = $('planes');
   box.style.gridTemplateRows = `repeat(${STATS.length + 2},auto)`;
   box.innerHTML = Object.entries(PLANES).map(([k, d], i) => `<button class="pc${k === settings.plane ? ' sel' : ''}" data-k="${k}" aria-label="${d.name} ${d.trait}" aria-pressed="${k === settings.plane}" ${at('1/-1', i + 2)}></button><div class="ph" ${at(1, i + 2)}><b>${d.name}</b><em>${d.trait}</em></div>`).join('')
-    + STATS.map(([n, f, txt, raw], r) => `<span class="pl" ${at(r + 2, 1)}>${n}</span>` + all.map((d, i) => {
+    + STATS.map(([n, f, raw], r) => `<span class="pl" ${at(r + 2, 1)}>${n}</span>` + all.map((d, i) => {
       const top = raw(d) >= Math.max(...all.map(raw)) - 1e-9 && all.some(o => raw(o) < raw(d));
-      return `<span class="st${top ? ' top' : ''}" ${at(r + 2, i + 2)}><i><s style="width:${(clamp(f(d), 0.08, 1) * 100).toFixed(0)}%"></s></i><small>${txt(d)}</small></span>`;
+      return `<span class="st${top ? ' top' : ''}" ${at(r + 2, i + 2)}><i><s style="width:${(clamp(f(d), 0.08, 1) * 100).toFixed(0)}%"></s></i></span>`;
     }).join('')).join('') + `<span class="pe" ${at(STATS.length + 2, 1)}></span>`;
 }
 $('planes').addEventListener('click', e => { const b = e.target.closest('.pc'); if (!b) return; setPlane(b.dataset.k); loadModel(b.dataset.k).catch(() => {}); renderPlanes(); resetPlayerAt(300); AudioSys.init(); menuAB = 2.2; });
