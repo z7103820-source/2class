@@ -150,7 +150,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
       <li>飛彈來襲：投<b>熱焰彈</b>，或按<b>閃避</b>急速側滾（搭配左右）或拉升（搭配上推），飛彈越近越容易甩掉。</li>
       <li><b>準星外圈＝飛彈</b>：目標進圈、圈變紅並出現「可發射」再按，一定追得到。指揮所要 2 枚。</li>
       <li><b>準星小圈＝機砲</b>：小圈變紅、出現「機砲射擊」時開火會命中，射程約 1 公里。</li>
-      <li>摧毀指揮所後在盆地<b>迴轉</b>，沿峽谷<b>飛回出發點</b>才算完成。返航時敵方防空已撤退。</li>
+      <li>摧毀指揮所後在盆地<b>迴轉</b>，沿峽谷<b>飛回出發點</b>才算完成。<b>去程沒打掉的防空陣地，回程還會開火</b>；打掉的就不會再出現。</li>
       <li>墜毀可從最近的檢查點繼續。</li>
     </ol>
     <div class="keys" id="keys"></div>
@@ -1130,7 +1130,7 @@ function updateMissiles(dt) {
 
 // ================= 狀態 =================
 let state = 'loading', stateT = 0, timeScale = 1;
-const G = { phase: 'in', rcp: 5, low: 0, lowRate: 0, detR: 2600, msg: '', msgC: '', msgT: 0, sawTarget: false, sawT: 0, dodges: 0, t: 0, cp: 0, flaresUsed: 0, samKills: 0, damage: 0, detect: 0, radarCd: 0, flakT: 0, oob: 0, destroyedT: -1, escapeFired: false, radioDone: new Set(), lastFlare: -9, noMslT: 0, warnedRadar: false, winT: 0 };
+const G = { safeT: 0, threat: true, ceilOn: true, phase: 'in', rcp: 5, low: 0, lowRate: 0, detR: 2600, msg: '', msgC: '', msgT: 0, sawTarget: false, sawT: 0, dodges: 0, t: 0, cp: 0, flaresUsed: 0, samKills: 0, damage: 0, detect: 0, radarCd: 0, flakT: 0, oob: 0, destroyedT: -1, escapeFired: false, radioDone: new Set(), lastFlare: -9, noMslT: 0, warnedRadar: false, winT: 0 };
 const lock = { target: null, t: 0, locked: false, los: true, losT: 0 };
 const camState = { pos: new V3(), look: new V3(), orbit: 0, fixed: null };
 
@@ -1301,17 +1301,17 @@ function updateHUD(gh, threat) {
   const W = innerWidth, Hh = innerHeight, s = -P.pos.z;
   setT(H.spd, 'spd', String(Math.round(P.speed * 3.6)));
   setT(H.alt, 'alt', String(Math.max(0, Math.round(P.pos.y - gh))));
-  const fl = floorY(s), cy = ceilY(s), frac = (P.pos.y - fl) / Math.max(30, cy - fl), ceilOn = mainTarget.alive && s < 13400;
+  const fl = floorY(s), cy = ceilY(s), frac = (P.pos.y - fl) / Math.max(30, cy - fl), ceilOn = G.ceilOn;
   H.ceilI.style.height = (clamp(frac, 0, 1) * 100).toFixed(0) + '%';
   H.ceil.classList.toggle('over', ceilOn && frac > 1);
   H.hp.style.width = (P.hp / P.maxHp * 100).toFixed(0) + '%';
   H.hp.style.background = P.hp / P.maxHp < 0.35 ? 'var(--red)' : '';
   H.prog.style.width = (clamp(s / LEVEL.target, 0, 1) * 100).toFixed(1) + '%';
-  setT(H.obj, 'obj', mainTarget.alive ? `目標 敵方指揮所　${Math.max(0, (LEVEL.target - s) / 1000).toFixed(1)} km` : `返航　出發點 ${Math.max(0, s / 1000).toFixed(1)} km`);
+  setT(H.obj, 'obj', mainTarget.alive ? `目標 敵方指揮所　${Math.max(0, (LEVEL.target - s) / 1000).toFixed(1)} km` : `返航 ${Math.max(0, s / 1000).toFixed(1)} km　${G.threat ? '防空陣地剩 ' + sitesLeft() + ' 處' : '前方無飛彈陣地'}`);
   setT(H.msl, 'msl', String(P.missiles)); setT(H.tMsl, 'tmsl', String(P.missiles));
   setT(H.flr, 'flr', String(P.flares)); setT(H.tFlr, 'tflr', String(P.flares));
   setT(H.gun, 'gun', String(P.gunAmmo)); setT(H.tGun, 'tgun', String(P.gunAmmo));
-  setT(H.det, 'det', mainTarget.alive ? (G.detR / 1000).toFixed(1) : '—');
+  setT(H.det, 'det', G.threat ? (G.detR / 1000).toFixed(1) : '—');
   setT(H.low, 'low', String(Math.floor(G.low))); H.lowW.classList.toggle('on', G.lowRate >= 20);
   const dc = P.dodge.cd > 0 ? Math.ceil(P.dodge.cd) + ' 秒' : '就緒';
   setT(H.dod, 'dod', dc); setT(H.tDod, 'tdod', dc); H.bD.classList.toggle('cd', P.dodge.cd > 0);
@@ -1389,11 +1389,12 @@ function damagePlayer(dmg, reason) {
   P.hp -= dmg; G.damage += dmg; dmgV = Math.max(dmgV, clamp(dmg / 50, 0.3, 1)); shake = Math.max(shake, 0.8);
   if (P.hp <= 0) crash(reason);
 }
+const sitesLeft = () => sams.reduce((n, t) => n + (t.alive ? 1 : 0), 0);
 function damageTarget(t, dmg, src) {
   if (!t.alive) return;
   t.hp -= dmg;
   if (t.kind === 'sam') {
-    if (t.hp <= 0) { t.alive = false; G.samKills++; explode(t.pos, 1.4, true); t.mesh.traverse(o => { if (o.material) o.material = TGT_MAT.burnt; }); burners.push({ pos: t.pos.clone(), life: 40, rate: 0.6, acc: 0 }); radio('擊毀一處飛彈陣地！'); }
+    if (t.hp <= 0) { t.alive = false; G.samKills++; explode(t.pos, 1.4, true); t.mesh.traverse(o => { if (o.material) o.material = TGT_MAT.burnt; }); burners.push({ pos: t.pos.clone(), life: 40, rate: 0.6, acc: 0 }); radio(sitesLeft() ? `擊毀飛彈陣地！還剩 ${sitesLeft()} 處。` : '飛彈陣地全部清除！'); }
     return;
   }
   if (t.hp > 0) {
@@ -1403,8 +1404,14 @@ function damageTarget(t, dmg, src) {
     return;
   }
   t.alive = false; G.destroyedT = G.t;
+  radioQ.length = 0; radioT = 0; // 先前排隊的訊息作廢，馬上報告
   radio('目標摧毀！在盆地迴轉（也可以拉高到峽谷上方掉頭），沿峽谷返航！');
-  G.phase = 'out'; G.rcp = CPS.length;
+  G.phase = 'out'; G.rcp = CPS.length; G.safeT = G.t + 7; G.warnedRadar = false; // 留 7 秒迴轉
+  // 去程打掉的陣地不再出現，只留一縷煙；還在的重新裝填
+  for (const f of sams) {
+    if (f.alive) { f.fired = 0; f.timer = 0; }
+    else { f.mesh.visible = false; burners.push({ pos: f.pos.clone(), life: 200, rate: 0.35, acc: 0, near: 2600 }); }
+  }
   for (const m of missiles) if (m.owner === 'enemy') { m.target = null; m.life = Math.min(m.life, m.age + 1.2); }
   for (let i = 0; i < 6; i++) setTimeout(() => { explode(tmp3.copy(t.pos).add(new V3(rand(-70, 70), rand(-6, 24), rand(-55, 55))), rand(2.2, 3.6), true); }, i * 260);
   t.dome.material = TGT_MAT.burnt; t.dome.scale.y = 0.35; t.bunker.material = TGT_MAT.burnt; t.bunker.scale.y = 0.45; t.bunker.position.y = 2; t.tower.rotation.z = 0.9; t.tower.position.y = 4; t.dish.visible = false;
@@ -1586,32 +1593,38 @@ function updatePlay(dt) {
       if (d < 3300 && tmp.dot(P.fwd) / d > 0.6 && lineOfSight(P.pos, mainTarget.pos)) { G.sawTarget = true; radio('戰管：前方就是敵方指揮所，這次任務的目標就是它，摧毀它！'); showMsg('主要目標：摧毀敵方指揮所', 'amb', 3.5); }
     }
   }
-  // 返航：防空撤退
-  if (G.phase === 'out' && G.t - G.destroyedT > 3) radio('戰管：敵方防空已經撤退，請盡速撤離返航！', 'retreat');
-  // 劇情無線電
-  if (s > 1900) radio('戰管：前方有防空飛彈陣地，必要時投放熱焰彈。', 'sam');
+  // 返航：還在的防空陣地會繼續攔截
+  if (G.phase === 'out') {
+    const left = sitesLeft();
+    if (G.t - G.destroyedT > 2.5) radio(left ? `戰管：注意，峽谷裡還有 ${left} 處防空陣地，保持低空返航，準備熱焰彈！` : '戰管：防空陣地已全部清除，但仍有防空砲火，保持低空返航！', 'back');
+    if (s < 9300) radio('戰管：前方又是防空砲火區，保持機動！', 'flakR');
+    if (s < 2350) radio('戰管：已脫離敵方防空範圍，直飛出發點！', 'home');
+  }
+  if (s > 1900) radio('戰管：前方有防空飛彈陣地，現在打掉，回程就少一個威脅。', 'sam');
   if (s > 7150) radio('戰管：防空砲火密集，保持機動！', 'flak');
   if (s > 11800) radio('戰管：目標就在前方盆地，鎖定後發射！', 'tgt');
   // 雷達偵測
-  const ceilOn = mainTarget.alive && s < 13400;
+  const out = G.phase === 'out', safe = out && G.t < G.safeT;
+  G.threat = !out || sams.some(t => t.alive && t.s < s + 150 && t.s > s - 4200);
+  const ceilOn = G.ceilOn = out ? !safe && G.threat && s < 12300 : s < 13400;
   if (ceilOn && P.pos.y > ceilY(s)) { G.detect = Math.min(3, G.detect + dt); if (!G.warnedRadar) { G.warnedRadar = true; radio('戰管：你被雷達照到了，立刻降低高度！'); } }
   else G.detect = Math.max(0, G.detect - dt * 1.5);
   G.radarCd -= dt;
   if (G.detect >= 2.4 && G.radarCd <= 0) {
     G.radarCd = 3.6;
-    const site = sams.find(t => t.alive && t.s > s + 300 && t.s < s + 4200);
+    const site = sams.find(t => t.alive && (out ? t.s < s - 300 && t.s > s - 4200 : t.s > s + 300 && t.s < s + 4200));
     const from = site ? site.pos : tmp2.copy(P.pos).add(new V3(-Math.sin(P.yaw) * 2200, 0, -Math.cos(P.yaw) * 2200)).setY(P.pos.y + 260);
-    launchEnemyMissile(from);
+    if (site || !out) launchEnemyMissile(from);
   }
   // 飛彈陣地
   for (const t of sams) {
     if (!t.alive) continue;
     t.timer -= dt;
-    const active = mainTarget.alive && t.s - s < G.detR && s < t.s + 150;
+    const ahead = out ? s - t.s : t.s - s, active = !safe && ahead < G.detR && ahead > -150;
     if (active && t.fired < t.shots && t.timer <= 0) { t.fired++; t.timer = 3.2; launchEnemyMissile(t.pos); }
   }
   // 防空砲火
-  if (mainTarget.alive && s > 7350 && s < 8950) {
+  if (!safe && s > 7350 && s < 8950) {
     G.flakT -= dt;
     if (G.flakT <= 0) {
       G.flakT = rand(0.22, 0.4);
@@ -1758,13 +1771,13 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sta
 function pauseGame() { if (state !== 'play') return; setState('pause'); }
 function resumeGame() { setState('play'); $('hud').classList.add('on'); }
 function fullReset() {
-  for (const t of sams) { t.alive = true; t.hp = t.maxHp; t.fired = 0; t.timer = 0; t.mesh.traverse(o => { if (o.isMesh && o.userData.mat0) o.material = o.userData.mat0; }); }
+  for (const t of sams) { t.mesh.visible = true; t.alive = true; t.hp = t.maxHp; t.fired = 0; t.timer = 0; t.mesh.traverse(o => { if (o.isMesh && o.userData.mat0) o.material = o.userData.mat0; }); }
   if (mainTarget) {
     const t = mainTarget; t.alive = true; t.hp = t.maxHp;
     t.dome.material = TGT_MAT.white; t.dome.scale.y = 1; t.bunker.material = TGT_MAT.camo; t.bunker.scale.y = 1; t.bunker.position.y = 4.5; t.tower.rotation.z = 0; t.tower.position.y = 11; t.dish.visible = true; t.lights.forEach(l => l.visible = true);
   }
   burners.length = 0; smoke.clear(); fire.clear();
-  Object.assign(G, { turned: false, endShown: false, phase: 'in', rcp: CPS.length, low: 0, lowRate: 0, detR: 2600, msg: '', msgC: '', msgT: 0, sawTarget: false, sawT: 0, dodges: 0, gunHitMsg: false, t: 0, cp: 0, flaresUsed: 0, samKills: 0, damage: 0, detect: 0, radarCd: 0, flakT: 0, oob: 0, destroyedT: -1, radioDone: new Set(), lastFlare: -9, noMslT: 0, warnedRadar: false, winT: 0 });
+  Object.assign(G, { safeT: 0, threat: true, ceilOn: true, turned: false, endShown: false, phase: 'in', rcp: CPS.length, low: 0, lowRate: 0, detR: 2600, msg: '', msgC: '', msgT: 0, sawTarget: false, sawT: 0, dodges: 0, gunHitMsg: false, t: 0, cp: 0, flaresUsed: 0, samKills: 0, damage: 0, detect: 0, radarCd: 0, flakT: 0, oob: 0, destroyedT: -1, radioDone: new Set(), lastFlare: -9, noMslT: 0, warnedRadar: false, winT: 0 });
   radioQ = []; radioT = 0; radioEl.classList.remove('on');
 }
 function startMission() {
@@ -1779,8 +1792,9 @@ function startMission() {
 function continueFromCP() {
   const out = G.phase === 'out';
   const s = out ? (G.rcp < CPS.length ? Math.max(CPS[G.rcp], 400) : 12700) : CPS[G.cp];
-  if (!out) for (const t of sams) if (t.s > s) { t.fired = 0; t.timer = 0; }
+  for (const t of sams) if (out ? t.s < s : t.s > s) { t.fired = 0; t.timer = 0; }
   G.t += 10;
+  if (out) G.safeT = G.t + (G.rcp < CPS.length ? 2.5 : 6);
   resetPlayerAt(s, true, out);
   setState('intro'); stateT = 0.6;
   radio('戰管：從檢查點重新進入。');
@@ -1852,7 +1866,7 @@ $('shotSave').addEventListener('click', () => {
 function fail(reason) { G.reason = reason; P.alive = false; setState('dead'); stateT = 1.2; camState.fixed = camera.position.clone(); }
 function win() {
   setState('win'); timeScale = 0.35; G.winT = 0;
-  radio('戰管：任務成功，獵鷹01，返航。');
+  radio('戰管：任務成功，獵鷹01，歡迎回來！');
   const r = new V3(Math.cos(P.yaw), 0, -Math.sin(P.yaw));
   camState.fixed = P.pos.clone().addScaledVector(P.fwd, 70).addScaledVector(r, 22).add(new V3(0, 5, 0));
 }
@@ -1917,7 +1931,7 @@ function step(rdt) {
   if (state !== 'pause') {
     updateMissiles(dt); updateFlares(dt); updateBullets(dt);
     for (let i = burners.length - 1; i >= 0; i--) {
-      const b = burners[i]; b.life -= dt; b.acc += dt * 20 * b.rate;
+      const b = burners[i]; b.life -= dt; if (!b.near || b.pos.distanceTo(P.pos) < b.near) b.acc += dt * 20 * b.rate;
       while (b.acc > 1) { b.acc--; fire.emit(b.pos.x + rand(-3, 3), b.pos.y + rand(0, 2), b.pos.z + rand(-3, 3), rand(-2, 2), rand(6, 14), rand(-2, 2), rand(0.5, 1), 6, 2, COL.f0, COL.f1, 0.9, 0.5, 3); smoke.emit(b.pos.x, b.pos.y + 4, b.pos.z, rand(-2, 2) + 3, rand(8, 14), rand(-2, 2), rand(5, 8), 8, 40, COL.dk, COL.dk2, 0.7, 0.3, 2); }
       if (b.life <= 0) burners.splice(i, 1);
     }
@@ -1979,7 +1993,7 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ plane: settings.plane, quality: settings.quality, invert: settings.invert, muted: settings.muted }));
 if (hot && hot.ready) { try { hot.ready(boot); } catch (e) { boot({}); } setTimeout(() => boot(hot.data || {}), 1500); } else boot(hot && hot.data || {});
 
-window.__CS = { modelTpl, scene, plane: () => plane, updateChaseCam, doDodge, inp, gunSol, bullets, takeShot, explodeAt: explode, P, G, state: () => state, setState, terrainH, groundH, cx, floorY, autopilot, updateFlight, startMission, step, render, mainTarget: () => mainTarget, sams, camera, renderer, settings, resetPlayerAt, crash, missiles, firePlayerMissile, dropFlares, lock, setPlane };
+window.__CS = { hit: damageTarget, modelTpl, scene, plane: () => plane, updateChaseCam, doDodge, inp, gunSol, bullets, takeShot, explodeAt: explode, P, G, state: () => state, setState, terrainH, groundH, cx, floorY, autopilot, updateFlight, startMission, step, render, mainTarget: () => mainTarget, sams, camera, renderer, settings, resetPlayerAt, crash, missiles, firePlayerMissile, dropFlares, lock, setPlane };
 }
 </script>
 </body>
