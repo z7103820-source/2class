@@ -1161,7 +1161,7 @@ function placeTarget() {
   const dome = add(new THREE.SphereGeometry(16, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), TGT_MAT.white, [-24, 0.5, 8]);
   add(new THREE.CylinderGeometry(16.5, 16.5, 4, 28), TGT_MAT.con, [-24, 1.5, 8]);
   const bunker = add(new THREE.BoxGeometry(34, 9, 22), TGT_MAT.camo, [18, 4.5, 6]);
-  add(new THREE.BoxGeometry(36, 1.2, 24), TGT_MAT.dark, [18, 9.4, 6]);
+  const roof = add(new THREE.BoxGeometry(36, 1.2, 24), TGT_MAT.dark, [18, 9.4, 6]);
   const tower = add(new THREE.CylinderGeometry(1.4, 2, 22, 10), TGT_MAT.con, [10, 11, -26]);
   const dish = new THREE.Group(); dish.position.set(10, 23, -26); g.add(dish);
   const dm = new THREE.Mesh(new THREE.BoxGeometry(14, 3.5, 0.6), TGT_MAT.white); dm.rotation.x = -0.3; dm.castShadow = true; dish.add(dm);
@@ -1169,8 +1169,32 @@ function placeTarget() {
   const lights = [];
   for (const p of [[-46, 0, 36], [46, 0, 36], [36, 0, -38]]) { add(new THREE.CylinderGeometry(0.25, 0.25, 30, 5), TGT_MAT.dark, [p[0], 15, p[2]]); lights.push(add(new THREE.SphereGeometry(0.9, 8, 6), TGT_MAT.red, [p[0], 30.5, p[2]])); }
   scene.add(g);
-  mainTarget = { kind: 'main', name: '敵方指揮所', pos: new V3(x, y + 16, z), s, mesh: g, alive: true, hp: 100, maxHp: 100, r: 52, dome, bunker, dish, lights, tower };
+  mainTarget = { kind: 'main', name: '敵方指揮所', pos: new V3(x, y + 16, z), s, mesh: g, alive: true, hp: 100, maxHp: 100, r: 52, dome, bunker, roof, dish, lights, tower };
   targets.push(mainTarget);
+}
+
+// ================= 建築碰撞 =================
+// 模型座標：box [中心x, 中心z, 半寬, 半深, 頂]、cyl [中心x, 中心z, 半徑, 頂, 底]、dome [中心x, 中心z, 半徑, 高]
+const HQ_SOLID = { cyl: [[-48, -30, 4, 7], [-37, -30, 4, 7], [-26, -30, 4, 7], [-46, 36, 0.4, 31], [46, 36, 0.4, 31], [36, -38, 0.4, 31]] };
+const HQ_UP = { box: [[18, 6, 18, 12, 10]], cyl: [...HQ_SOLID.cyl, [10, -26, 2, 22], [10, -26, 7, 25, 21]], dome: [[-24, 8, 16.5, 16.5]] }; // 完好：碉堡、雷達塔、旋轉天線、圓頂
+const HQ_DOWN = { box: [[18, 6, 18, 12, 4.8]], cyl: HQ_SOLID.cyl, dome: [[-24, 8, 16.5, 6]] }; // 炸毀後剩下的殘骸
+const SAM_SOLID = { box: [[0, -1, 1.8, 5, 3.6], [0, 1, 1.2, 2.8, 5.2]], cyl: [[5, -3, 1.3, 5.5]] };
+const colA = new V3(), colB = new V3(), colP = new V3();
+// 從 a 飛到 b 的途中有沒有碰到建築；pad＝機身寬度的餘裕（公尺）
+function hitBuilding(a, b, pad = 2.6, step = 2.5) {
+  for (const t of targets) {
+    if (!t.mesh.visible || (Math.abs(b.z - t.pos.z) > 320 && Math.abs(a.z - t.pos.z) > 320)) continue;
+    t.mesh.updateWorldMatrix(true, false); t.mesh.worldToLocal(colA.copy(a)); t.mesh.worldToLocal(colB.copy(b));
+    const k = t.mesh.scale.x, q = pad / k, v = pad * 0.45 / k, S = t.kind === 'sam' ? SAM_SOLID : t.alive ? HQ_UP : HQ_DOWN, n = Math.max(1, Math.ceil(colA.distanceTo(colB) * k / step));
+    for (let i = 1; i <= n; i++) {
+      const { x, y, z } = colP.lerpVectors(colA, colB, i / n);
+      if (y > 34 || y < -4) continue;
+      for (const [cx0, cz0, hx, hz, top] of S.box) if (Math.abs(x - cx0) < hx + q && Math.abs(z - cz0) < hz + q && y < top + v) return t;
+      for (const [cx0, cz0, r, top, bot = -4] of S.cyl) if (Math.hypot(x - cx0, z - cz0) < r + q && y < top + v && y > bot - v) return t;
+      for (const [cx0, cz0, r, h] of S.dome || []) { const d = Math.hypot(x - cx0, z - cz0) / (r + q), e = Math.max(0, y) / (h + v); if (d * d + e * e < 1) return t; }
+    }
+  }
+  return null;
 }
 
 // ================= 爆炸 =================
@@ -1547,7 +1571,7 @@ function damageTarget(t, dmg, src) {
   }
   for (const m of missiles) if (m.owner === 'enemy') { m.target = null; m.life = Math.min(m.life, m.age + 1.2); }
   for (let i = 0; i < 6; i++) setTimeout(() => { explode(tmp3.copy(t.pos).add(new V3(rand(-70, 70), rand(-6, 24), rand(-55, 55))), rand(2.2, 3.6), true); }, i * 260);
-  t.dome.material = TGT_MAT.burnt; t.dome.scale.y = 0.35; t.bunker.material = TGT_MAT.burnt; t.bunker.scale.y = 0.45; t.bunker.position.y = 2; t.tower.rotation.z = 0.9; t.tower.position.y = 4; t.dish.visible = false;
+  t.dome.material = TGT_MAT.burnt; t.dome.scale.y = 0.35; t.bunker.material = TGT_MAT.burnt; t.bunker.scale.y = 0.45; t.bunker.position.y = 2; t.roof.position.y = 4.1; t.roof.rotation.z = 0.05; t.tower.rotation.z = 0.9; t.tower.position.y = 4; t.dish.visible = false;
   t.lights.forEach(l => l.visible = false);
   for (let i = 0; i < 4; i++) burners.push({ pos: t.pos.clone().add(new V3(rand(-60, 60), -12, rand(-45, 45))), life: 60, rate: 1.4, acc: 0 });
   flashScreen(0.6);
@@ -1697,7 +1721,9 @@ function updateBullets(dt) {
   bGeo.attributes.position.needsUpdate = bGeo.attributes.color.needsUpdate = true;
 }
 let beepT = 0;
+const prevPos = new V3(), pullPos = new V3();
 function updatePlay(dt) {
+  prevPos.copy(P.pos);
   G.t += dt;
   keyAxis(dt);
   let ix = clamp(inp.jx + inp.kx, -1, 1), iy = clamp(inp.jy + inp.ky, -1, 1);
@@ -1707,6 +1733,8 @@ function updatePlay(dt) {
   updateFlight(dt, ix, iy, boostOn, brakeOn);
   const s = -P.pos.z, gh = groundH(P.pos.x, P.pos.z);
   if (P.pos.y < gh + 1.2) { crash('撞上地形'); return; }
+  const wall = hitBuilding(prevPos, P.pos);
+  if (wall) { crash(wall.kind === 'main' ? '撞上敵方指揮所' : '撞上飛彈陣地'); return; }
   // 檢查點
   if (G.phase === 'in') { for (let i = CPS.length - 1; i >= 0; i--) if (s >= CPS[i]) { if (i > G.cp) { G.cp = i; radio('戰管：通過檢查點。'); } break; } }
   else { for (let i = 0; i < CPS.length; i++) if (s <= CPS[i]) { if (i < G.rcp) { G.rcp = i; if (i > 0) radio('戰管：通過檢查點。'); } break; } }
@@ -1797,7 +1825,7 @@ function updatePlay(dt) {
   }
   // 地形警告
   const pred = tmp.copy(P.pos).addScaledVector(P.vel, 0.9);
-  const pull = pred.y < groundH(pred.x, pred.z) + 4 || (P.pos.y - gh < 14 && P.fwd.y < -0.05);
+  const pull = pred.y < groundH(pred.x, pred.z) + 4 || (P.pos.y - gh < 14 && P.fwd.y < -0.05) || !!hitBuilding(P.pos, pullPos.copy(pred), 4, 5);
   // 受損冒煙
   if (P.hp < P.maxHp * 0.6 && Math.random() < 0.6) smoke.emit(P.pos.x, P.pos.y, P.pos.z, rand(-1, 1), 1, rand(-1, 1), 2.2, 2, 12, COL.dk, COL.dk2, 0.55, 0.8, 1);
   return { gh, threat: { pull, missile: missileIn } };
@@ -1921,7 +1949,7 @@ function fullReset() {
   for (const t of sams) { t.gunDmg = 0; t.mesh.visible = true; t.alive = true; t.hp = t.maxHp; t.fired = 0; t.timer = 0; t.mesh.traverse(o => { if (o.isMesh && o.userData.mat0) o.material = o.userData.mat0; }); }
   if (mainTarget) {
     const t = mainTarget; t.alive = true; t.hp = t.maxHp;
-    t.dome.material = TGT_MAT.white; t.dome.scale.y = 1; t.bunker.material = TGT_MAT.camo; t.bunker.scale.y = 1; t.bunker.position.y = 4.5; t.tower.rotation.z = 0; t.tower.position.y = 11; t.dish.visible = true; t.lights.forEach(l => l.visible = true);
+    t.dome.material = TGT_MAT.white; t.dome.scale.y = 1; t.bunker.material = TGT_MAT.camo; t.bunker.scale.y = 1; t.bunker.position.y = 4.5; t.roof.position.y = 9.4; t.roof.rotation.z = 0; t.tower.rotation.z = 0; t.tower.position.y = 11; t.dish.visible = true; t.lights.forEach(l => l.visible = true);
   }
   burners.length = 0; smoke.clear(); fire.clear();
   Object.assign(G, { dodgePts: 0, gunPts: 0, safeT: 0, threat: true, ceilOn: true, turned: false, endShown: false, phase: 'in', rcp: CPS.length, low: 0, lowRate: 0, detR: 2600, msg: '', msgC: '', msgT: 0, sawTarget: false, sawT: 0, dodges: 0, gunHitMsg: false, t: 0, cp: 0, flaresUsed: 0, samKills: 0, damage: 0, detect: 0, radarCd: 0, flakT: 0, oob: 0, destroyedT: -1, radioDone: new Set(), lastFlare: -9, noMslT: 0, warnedRadar: false, winT: 0 });
@@ -2150,7 +2178,7 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ plane: settings.plane, quality: settings.quality, invert: settings.invert, muted: settings.muted }));
 if (hot && hot.ready) { try { hot.ready(boot); } catch (e) { boot({}); } setTimeout(() => boot(hot.data || {}), 1500); } else boot(hot && hot.data || {});
 
-window.__CS = { Music, AudioSys, hit: damageTarget, modelTpl, scene, plane: () => plane, updateChaseCam, doDodge, inp, gunSol, bullets, takeShot, explodeAt: explode, P, G, state: () => state, setState, terrainH, groundH, cx, floorY, autopilot, updateFlight, startMission, step, render, mainTarget: () => mainTarget, sams, camera, renderer, settings, resetPlayerAt, crash, missiles, firePlayerMissile, dropFlares, lock, setPlane };
+window.__CS = { hitBuilding, Music, AudioSys, hit: damageTarget, modelTpl, scene, plane: () => plane, updateChaseCam, doDodge, inp, gunSol, bullets, takeShot, explodeAt: explode, P, G, state: () => state, setState, terrainH, groundH, cx, floorY, autopilot, updateFlight, startMission, step, render, mainTarget: () => mainTarget, sams, camera, renderer, settings, resetPlayerAt, crash, missiles, firePlayerMissile, dropFlares, lock, setPlane };
 }
 </script>
 </div>
