@@ -19,8 +19,13 @@
 <style>
 :root{--hud:#9dffc4;--amb:#ffb43c;--red:#ff4b3a;--navy:#0b1626;--org:#ff8a2a;--ink:#eef3f8;--t:env(safe-area-inset-top);--r:env(safe-area-inset-right);--b:env(safe-area-inset-bottom);--l:env(safe-area-inset-left);color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--navy);color:var(--ink);font:15px/1.45 Oxanium,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-touch-callout:none}
-#c{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block}
+/* 整個遊戲都在 #stage 裡：手機直拿時由 __layout() 把它轉成橫向，--vw/--vh 是轉完之後的 1% 寬高 */
+#stage{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0;background:var(--navy);--vw:1vw;--vh:1vh}
+#stage.rot{--l:env(safe-area-inset-top);--r:env(safe-area-inset-bottom);--t:env(safe-area-inset-right);--b:env(safe-area-inset-left)}
+#stage.rot .mw,#stage.rot .panel{touch-action:pan-x pan-y}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #c.grade{filter:contrast(1.07) saturate(1.18)}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
@@ -31,6 +36,29 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 </style>
 </head>
 <body>
+<div id="stage">
+<script>
+// 強制橫向：觸控裝置直拿時，把整個畫面順時針轉 90 度（手機向左轉就是正的）
+(function () {
+  var touch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent));
+  var st = document.getElementById('stage'), S = window.__stage = { W: 0, H: 0, sw: 0, rot: false };
+  window.__layout = function () {
+    var w = innerWidth, h = innerHeight, rot = touch && h > w, W = rot ? h : w, H = rot ? w : h;
+    if (!w || !h || (S.W === W && S.H === H && S.rot === rot)) return;
+    S.W = W; S.H = H; S.sw = w; S.rot = rot;
+    st.style.width = W + 'px'; st.style.height = H + 'px';
+    st.style.transform = rot ? 'translateX(' + w + 'px) rotate(90deg)' : 'translateZ(0)';
+    st.style.setProperty('--vw', W / 100 + 'px'); st.style.setProperty('--vh', H / 100 + 'px');
+    st.classList.toggle('rot', rot); st.classList.toggle('short', H <= 470); st.classList.toggle('tiny', H <= 360); st.classList.toggle('slim', W < 620);
+    if (window.__onLayout) window.__onLayout();
+  };
+  // iPhone 轉向後尺寸常常晚一點才正確，所以多量幾次
+  var again = function () { __layout(); [60, 250, 600, 1200].forEach(function (t) { setTimeout(__layout, t); }); };
+  again();
+  ['resize', 'orientationchange', 'pageshow'].forEach(function (e) { addEventListener(e, again); });
+  if (window.visualViewport) visualViewport.addEventListener('resize', again);
+})();
+</script>
 <canvas id="c"></canvas>
 
 <style>
@@ -39,16 +67,16 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;background:#fff3dc}
 #bars i{position:fixed;left:0;right:0;height:0;background:#000;z-index:8;transition:height .9s ease}
 #bars i:first-child{top:0}#bars i:last-child{bottom:0}
-#bars.on i{height:10vh}
+#bars.on i{height:calc(10*var(--vh))}
 </style>
 <div id="vig"></div><div id="dmg"></div><div id="flash"></div><div id="bars"><i></i><i></i></div>
 
 <style>
 #load{z-index:40;background:radial-gradient(ellipse at 50% 120%,#3a1d10 0%,var(--navy) 62%);flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
-.logo{margin:0;font-size:clamp(44px,9vw,80px);line-height:1.05;font-weight:900;letter-spacing:.08em}
+.logo{margin:0;font-size:clamp(44px,calc(9*var(--vw)),80px);line-height:1.05;font-weight:900;letter-spacing:.08em}
 .logo span{color:var(--org);font-family:Oxanium,sans-serif;font-weight:700;letter-spacing:.04em;margin-left:.18em}
 .tag{margin:0;color:#c9d6e4;font-size:15px;letter-spacing:.1em}
-.pbar{width:min(340px,70vw);height:6px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden}
+.pbar{width:min(340px,calc(70*var(--vw)));height:6px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden}
 .pbar i{display:block;height:100%;width:4%;background:var(--org);transition:width .2s}
 #loadtxt{color:#9fb0c2;font-size:14px;margin:0}
 </style>
@@ -81,16 +109,19 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 <style>
 #menu{background:linear-gradient(90deg,rgba(7,13,24,.9) 0%,rgba(7,13,24,.6) 44%,rgba(7,13,24,0) 74%);align-items:center}
 .mw{width:min(580px,100%);max-height:100%;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:12px;padding:4px 2px}
-.mw .logo{font-size:clamp(38px,6vw,60px);text-align:left}
-.planes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pc{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);border-radius:10px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:3px}
-.pc.sel{border-color:var(--org);background:rgba(255,138,42,.16)}
-.pc b{font-size:16px;line-height:1.2}
-.st{display:grid;grid-template-columns:2.3em minmax(0,1fr) auto;align-items:center;gap:5px;font-size:12px;color:#c4d0dc}
-.st small{color:#c4d0dc;font-size:11.5px;white-space:nowrap}
+.mw .logo{font-size:clamp(38px,calc(6*var(--vw)),60px);text-align:left}
+.planes{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));column-gap:8px;row-gap:5px;align-items:center}
+.pc{align-self:stretch;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.16);border-radius:10px;min-width:0}
+.pc.sel{border-color:var(--org);background:rgba(255,138,42,.18)}
+.planes>:not(.pc){pointer-events:none}
+.ph{padding:9px 10px 3px;white-space:nowrap}
+.ph b{display:block;font-size:17px;line-height:1.2}
+.ph em{font-style:normal;color:var(--org);font-size:13px;font-weight:700}
+.pl{font-size:13px;color:#aab8c8;white-space:nowrap}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 4.9em;align-items:center;gap:6px;padding:0 10px;font-size:12px;color:#c4d0dc}
+.st small{font-size:12px;white-space:nowrap;text-align:right}
 .st.top s{background:#ffd23a}.st.top small{color:#ffd23a;font-weight:700}
-.pc em{font-style:normal;color:var(--org);font-size:12.5px;font-weight:700;margin-bottom:3px}
-.pc .fl{color:#9fb0c2;font-size:11.5px;margin-top:2px}
+.pe{height:5px}
 .optrow{display:flex;flex-wrap:wrap;gap:8px 22px}
 .st i{height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;display:block}
 .st i s{display:block;height:100%;background:var(--org)}
@@ -106,8 +137,8 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .hint:empty{display:none}
 .hint a{color:var(--org)}
 .tips{flex:1 1 230px;display:flex;flex-direction:column;gap:3px}
-@media (max-height:470px){.mw{gap:8px}.mw .logo{font-size:34px}.pc{padding:7px}.pc .fl{display:none}.seg button{min-height:36px;padding:6px 11px}.go,.ghost{min-height:44px;padding:9px 22px}}
-@media (max-height:360px){.mw{gap:5px;padding:0 2px}.mw .tag{display:none}.mw .logo{font-size:27px}.pc{padding:5px 7px;gap:1px}.pc em{margin-bottom:0}.seg{padding:2px}.seg button{min-height:32px;padding:4px 11px}.mw .hint{font-size:12px;line-height:1.35}}
+#stage.short .mw{gap:8px}#stage.short .mw .logo{font-size:34px}#stage.short .mw{width:100%}#stage.short .planes{width:min(500px,calc(61*var(--vw) - 24px))}#stage.short.slim .planes{width:min(500px,100%)}#stage.short .tips{max-width:430px}#stage.short .planes{column-gap:6px;row-gap:3px}#stage.short .ph{padding:6px 8px 1px}#stage.short .ph b{font-size:15.5px}#stage.short .ph em{font-size:12px}#stage.short .st{padding:0 8px;gap:5px}#stage.short .st small{font-size:11.5px}#stage.short .st,#stage.short .pl{line-height:1.35}#stage.short .opt{gap:6px}#stage.short .opt>span{width:auto}#stage.short .optrow{gap:6px 12px}#stage.short .mrow{gap:10px}#stage.short .hint{font-size:12px;line-height:1.35}#stage.short .seg{padding:2px;gap:2px;flex-wrap:nowrap}#stage.short .seg button{min-height:34px;padding:5px 9px;font-size:13px}#stage.short .go,#stage.short .ghost{min-height:44px;padding:9px 22px}
+#stage.tiny .mw{gap:5px;padding:0 2px}#stage.tiny .mw .tag{display:none}#stage.tiny .mw .logo{font-size:27px}#stage.tiny .planes{row-gap:1px}#stage.tiny .pe{height:2px}#stage.tiny .seg{padding:2px}#stage.tiny .seg button{min-height:32px;padding:4px 11px}#stage.tiny .mw .hint{font-size:12px;line-height:1.35}
 </style>
 <section id="menu" class="scr cjk">
   <div class="mw">
@@ -137,9 +168,9 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .stats small{display:block;color:#9fb0c2;font-size:12px}
 .stats b{font-size:22px;font-family:Oxanium,sans-serif}
 .stars{font-size:30px;color:var(--org);letter-spacing:.15em}
-#shotImg{display:block;width:100%;max-height:58vh;object-fit:contain;background:#000;border-radius:10px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
+#shotImg{display:block;width:100%;max-height:calc(58*var(--vh));object-fit:contain;background:#000;border-radius:10px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
 #shot{background:rgba(5,9,16,.7)}
-@media (max-height:470px){.panel{padding:12px 16px;gap:6px}.panel h2{font-size:22px}.panel ol{gap:1px;font-size:14px}.keys{padding:7px 10px;font-size:13px}}
+#stage.short .panel{padding:12px 16px;gap:6px}#stage.short #brief .panel{position:relative;width:min(780px,100%)}#stage.short #brief .btns{position:absolute;top:9px;right:14px;margin:0}#stage.short #brief .go,#stage.short #brief .ghost{min-height:40px;padding:6px 20px}#stage.short #brief p{max-width:calc(100% - 210px)}#stage.short .panel h2{font-size:22px}#stage.short .panel ol{gap:1px;font-size:14px}#stage.short .keys{padding:7px 10px;font-size:13px}
 </style>
 <section id="brief" class="scr cjk">
   <div class="panel">
@@ -165,7 +196,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .h-tl b{font-size:15px}
 .hpb{width:130px;height:7px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;margin-top:4px}
 .hpb i{display:block;height:100%;width:100%;background:var(--hud)}
-.h-tc{position:absolute;top:max(10px,var(--t));left:50%;transform:translateX(-50%);text-align:center;width:min(440px,44vw);font-size:13px}
+.h-tc{position:absolute;top:max(10px,var(--t));left:50%;transform:translateX(-50%);text-align:center;width:min(440px,calc(44*var(--vw)));font-size:13px}
 .prog{height:5px;background:rgba(255,255,255,.18);border-radius:3px;position:relative;margin-top:5px}
 .prog i{position:absolute;left:0;top:0;bottom:0;background:var(--hud);border-radius:3px}
 .prog u{position:absolute;top:-2px;width:2px;height:9px;background:rgba(255,255,255,.7)}
@@ -207,14 +238,14 @@ body.touch .ceil{height:56px}
 #lock.ok span{color:var(--red);font-weight:700}
 #tgt{position:absolute;left:0;top:0;display:none;font-size:12px;color:#fff;text-align:center;transform:translate(-50%,-50%)}
 #tgt i{display:block;width:16px;height:16px;border:2px solid #fff;transform:rotate(45deg);margin:0 auto 6px}
-#warn{position:absolute;top:17%;left:50%;transform:translateX(-50%);font-size:clamp(18px,2.8vw,28px);font-weight:900;letter-spacing:.08em;padding:4px 18px;border-radius:6px;display:none;white-space:nowrap;text-shadow:none}
+#warn{position:absolute;top:17%;left:50%;transform:translateX(-50%);font-size:clamp(18px,calc(2.8*var(--vw)),28px);font-weight:900;letter-spacing:.08em;padding:4px 18px;border-radius:6px;display:none;white-space:nowrap;text-shadow:none}
 #warn.red{display:block;color:#fff;background:rgba(220,40,30,.8);animation:blink .5s steps(2) infinite}
 #warn.amb{display:block;color:#201300;background:rgba(255,180,60,.9)}
 #warn.grn{display:block;color:#04220f;background:rgba(157,255,196,.9)}
 @keyframes blink{50%{opacity:.35}}
-#radio{position:absolute;bottom:calc(max(14px,var(--b)) + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(640px,78vw);color:#fff;background:rgba(0,0,0,.55);padding:7px 14px;border-radius:8px;font-size:15px;opacity:0;transition:opacity .3s;text-align:center;text-shadow:none}
+#radio{position:absolute;bottom:calc(max(14px,var(--b)) + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(640px,calc(78*var(--vw)));color:#fff;background:rgba(0,0,0,.55);padding:7px 14px;border-radius:8px;font-size:15px;opacity:0;transition:opacity .3s;text-align:center;text-shadow:none}
 #radio.on{opacity:1}
-body.touch #radio{bottom:calc(max(14px,var(--b)) + 52px);left:max(20px,var(--l));transform:none;max-width:44vw;text-align:left;font-size:14px}
+body.touch #radio{bottom:calc(max(14px,var(--b)) + 52px);left:max(20px,var(--l));transform:none;max-width:calc(44*var(--vw));text-align:left;font-size:14px}
 #stl{font-size:12px;margin-top:6px;line-height:1.5}
 #stl b{font-size:14px}
 #stl .on{color:#ffd23a}
@@ -341,10 +372,11 @@ const QUAL = {
   high: { pr: Math.min(devicePixelRatio || 1, 2), shadow: 2048, bloom: true, dense: 4, ds: 12.5 },
 };
 
+const HIT_DMG = 52; // 飛彈直接命中的傷害：100 可撐 1 枚，155 可撐 2 枚
 const PLANES = {
-  f16: { name: 'F-16V', sub: '戰隼 Viper', trait: '均衡型・飛彈最多', color: '#98a2ab', canopy: '#4a3410', speed: 178, boost: 238, turn: 1.0, pitch: 1.0, hp: 100, flares: 8, missiles: 6, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.85, 0.15, -2.6]] },
-  m2k: { name: '幻象 2000-5', sub: 'Mirage 2000-5', trait: '高速型・機砲火力最強', color: '#8796a8', canopy: '#18222c', speed: 188, boost: 252, turn: 0.88, pitch: 0.95, hp: 100, flares: 8, missiles: 4, gun: '30mm×2', gunAmmo: 250, gunRate: 0.075, gunDmg: 3.4, guns: [[-0.75, -0.35, -1.9], [0.75, -0.35, -1.9]] },
-  idf: { name: 'IDF 經國號', sub: 'F-CK-1', trait: '靈活型・轉彎最快最耐打', color: '#a3abb2', canopy: '#4a3410', speed: 168, boost: 226, turn: 1.18, pitch: 1.1, hp: 125, flares: 8, missiles: 4, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.75, 0.35, -3.4]] },
+  f16: { name: 'F-16V', sub: '戰隼 Viper', trait: '飛彈最多', color: '#98a2ab', canopy: '#4a3410', speed: 178, boost: 238, turn: 1.0, pitch: 1.0, dodgeCd: 4, hp: 100, flares: 8, missiles: 6, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.85, 0.15, -2.6]] },
+  m2k: { name: '幻象 2000-5', sub: 'Mirage 2000-5', trait: '最耐打', color: '#8796a8', canopy: '#18222c', speed: 188, boost: 252, turn: 0.88, pitch: 0.95, dodgeCd: 5, hp: 155, flares: 8, missiles: 4, gun: '30mm×2', gunAmmo: 250, gunRate: 0.075, gunDmg: 3.4, guns: [[-0.75, -0.35, -1.9], [0.75, -0.35, -1.9]] },
+  idf: { name: 'IDF 經國號', sub: 'F-CK-1', trait: '最靈活、閃避最快', color: '#a3abb2', canopy: '#4a3410', speed: 168, boost: 226, turn: 1.3, pitch: 1.2, dodgeCd: 2, hp: 100, flares: 8, missiles: 4, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.75, 0.35, -3.4]] },
 };
 const SEEK = 0.22, GIMBAL = 0.55, MRANGE = 3000, MMIN = 250, GRANGE = 1100, BULLET_V = 1000, MSL_DMG = 55;
 
@@ -397,18 +429,21 @@ const terrainH = (s, u) => sampleT(s, u, TS);
 const groundH = (x, z) => { const s = -z; return terrainH(s, x - cx(s)); };
 
 // ================= 渲染器與場景 =================
+const SW = () => window.__stage.W, SH = () => window.__stage.H; // 橫向之後的寬高
+// 螢幕座標換成橫向畫面座標
+const toStage = e => window.__stage.rot ? { x: e.clientY, y: window.__stage.sw - e.clientX } : { x: e.clientX, y: e.clientY };
 const canvas = $('c');
 let QS = QUAL[settings.quality] || QUAL.med;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: settings.quality !== 'low', powerPreference: 'high-performance' });
 renderer.setPixelRatio(QS.pr);
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(SW(), SH());
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.74;
 renderer.shadowMap.enabled = QS.shadow > 0;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.5, 6000);
+const camera = new THREE.PerspectiveCamera(68, SW() / SH(), 0.5, 6000);
 scene.add(camera);
 const FOG = new THREE.Color('#d6a47e');
 scene.fog = new THREE.Fog(FOG, 380, 3100);
@@ -448,11 +483,11 @@ let composer = null, bloomPass = null;
 function setupComposer() {
   canvas.classList.toggle('grade', !!QS.bloom);
   if (!QS.bloom) { composer = null; return; }
-  const rt = new THREE.WebGLRenderTarget(innerWidth * QS.pr, innerHeight * QS.pr, { type: THREE.HalfFloatType, samples: 4 });
+  const rt = new THREE.WebGLRenderTarget(SW() * QS.pr, SH() * QS.pr, { type: THREE.HalfFloatType, samples: 4 });
   composer = new EffectComposer(renderer, rt);
-  composer.setPixelRatio(QS.pr); composer.setSize(innerWidth, innerHeight);
+  composer.setPixelRatio(QS.pr); composer.setSize(SW(), SH());
   composer.addPass(new RenderPass(scene, camera));
-  bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.55, 0.92);
+  bloomPass = new UnrealBloomPass(new THREE.Vector2(SW(), SH()), 0.32, 0.55, 0.92);
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
 }
@@ -1122,7 +1157,7 @@ function updateMissiles(dt) {
     if (boom) {
       explode(m.pos, m.owner === 'player' ? 1.3 : 1.0, boom === 'ground');
       if (m.owner === 'player') { for (const t of targets) if (t.alive && t.pos.distanceTo(m.pos) < t.r + 8) damageTarget(t, MSL_DMG, 'missile'); }
-      else if (P.alive && state === 'play' && m.pos.distanceTo(P.pos) < 16) damagePlayer(boom === 'hit' ? 52 : 26, '被飛彈擊落');
+      else if (P.alive && state === 'play' && m.pos.distanceTo(P.pos) < 16) damagePlayer(boom === 'hit' ? HIT_DMG : HIT_DMG / 2, '被飛彈擊落');
       killMissile(m); missiles.splice(i, 1);
     }
   }
@@ -1201,7 +1236,7 @@ function doDodge(ix, iy) {
       else { D.last = -D.last; D.dir = D.last; }
     }
   }
-  D.t = 0; D.cd = 4; G.dodges++;
+  D.t = 0; D.cd = PLANES[settings.plane].dodgeCd; G.dodges++;
   shake = Math.max(shake, 0.45); AudioSys.noise(0.7, 0.32, 500, 2600, 'bandpass');
   let tried = 0, broke = 0;
   for (const m of missiles) {
@@ -1251,14 +1286,14 @@ function keyAxis(dt) {
 const joy = $('joy'), joyK = joy.firstElementChild, zone = $('zone');
 let joyId = null, joyO = { x: 0, y: 0 };
 zone.addEventListener('pointerdown', e => {
-  if (joyId !== null) return; joyId = e.pointerId; joyO = { x: e.clientX, y: e.clientY };
-  joy.style.display = 'block'; joy.style.left = e.clientX + 'px'; joy.style.top = e.clientY + 'px'; joyK.style.transform = '';
+  if (joyId !== null) return; joyId = e.pointerId; joyO = toStage(e);
+  joy.style.display = 'block'; joy.style.left = joyO.x + 'px'; joy.style.top = joyO.y + 'px'; joyK.style.transform = '';
   try { zone.setPointerCapture(e.pointerId); } catch (er) {}
   $('jhint').style.opacity = 0; e.preventDefault();
 });
 zone.addEventListener('pointermove', e => {
   if (e.pointerId !== joyId) return;
-  let dx = e.clientX - joyO.x, dy = e.clientY - joyO.y; const l = Math.hypot(dx, dy), R = 58;
+  const q = toStage(e); let dx = q.x - joyO.x, dy = q.y - joyO.y; const l = Math.hypot(dx, dy), R = 58;
   if (l > R) { dx *= R / l; dy *= R / l; }
   joyK.style.transform = `translate(${dx}px,${dy}px)`;
   const f = v => { const a = Math.abs(v); return a < 0.08 ? 0 : Math.sign(v) * Math.pow((a - 0.08) / 0.92, 1.25); };
@@ -1298,7 +1333,7 @@ function project(p, out) { out.copy(p).project(camera); return out; }
 let warnState = '';
 function setWarn(txt, cls) { const k = cls + txt; if (k === warnState) return; warnState = k; H.warn.className = cls || ''; H.warn.textContent = txt; }
 function updateHUD(gh, threat) {
-  const W = innerWidth, Hh = innerHeight, s = -P.pos.z;
+  const W = SW(), Hh = SH(), s = -P.pos.z;
   setT(H.spd, 'spd', String(Math.round(P.speed * 3.6)));
   setT(H.alt, 'alt', String(Math.max(0, Math.round(P.pos.y - gh))));
   const fl = floorY(s), cy = ceilY(s), frac = (P.pos.y - fl) / Math.max(30, cy - fl), ceilOn = G.ceilOn;
@@ -1702,7 +1737,7 @@ function updateChaseCam(dt, snap = false) {
   camUp.set(0, 1, 0).applyAxisAngle(P.fwd, P.bank * 0.28);
   camera.up.copy(camUp);
   camera.lookAt(camState.look);
-  const fov = 66 + P.boost * 9 + (innerWidth < innerHeight ? 14 : 0);
+  const fov = 66 + P.boost * 9 + (SW() < SH() ? 14 : 0);
   if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = damp(camera.fov, fov, 4, dt); camera.updateProjectionMatrix(); }
 }
 function updateOrbitCam(dt, r = 26, hgt = 5, spd = 0.16) {
@@ -1726,31 +1761,35 @@ function setState(s) {
   const playing = s === 'play' || s === 'intro' || s === 'dead' || s === 'win';
   $('hud').classList.toggle('on', s === 'play' || s === 'intro');
   $('touch').classList.toggle('on', isTouch && (s === 'play' || s === 'intro'));
-  $('bars').classList.toggle('on', s === 'intro' || s === 'win' || s === 'menu');
+  $('bars').classList.toggle('on', s === 'intro' || s === 'win' || (s === 'menu' && SH() > 470));
   if (s === 'menu') show('menu'); else if (s === 'brief') show('brief'); else if (s === 'pause') show('pause'); else if (!playing) show(null); else show(null);
   if (s !== 'win' && s !== 'pause') timeScale = 1; // 過關慢動作只屬於過關畫面，離開就恢復正常速度
 }
+// 名稱、長條比例、顯示文字、比較用數值（越大越好）
 const STATS = [
-  ['速度', d => (d.boost - 200) / 55, d => Math.round(d.boost * 3.6) + ' km/h', d => d.boost],
-  ['機動', d => (d.turn - 0.8) / 0.42, d => d.turn >= 1.1 ? '最靈活' : d.turn >= 0.98 ? '標準' : '迴轉大', d => d.turn],
-  ['飛彈', d => d.missiles / 6, d => d.missiles + ' 枚', d => d.missiles],
-  ['機砲', d => (d.gunDmg / d.gunRate - 15) / 35, d => d.gun, d => d.gunDmg / d.gunRate],
-  ['耐久', d => (d.hp - 70) / 57, d => String(d.hp), d => d.hp],
+  ['飛彈', d => (d.missiles - 2) / 4, d => d.missiles + ' 枚', d => d.missiles],
+  ['耐久', d => (d.hp - 45) / 110, d => `可撐 ${Math.ceil(d.hp / HIT_DMG) - 1} 枚`, d => d.hp],
+  ['機動', d => (d.turn - 0.74) / 0.56, d => d.turn >= 1.1 ? '最靈活' : d.turn >= 0.98 ? '標準' : '迴轉大', d => d.turn],
+  ['閃避', d => 1 - (d.dodgeCd - 2) / 4, d => d.dodgeCd + ' 秒一次', d => -d.dodgeCd],
+  ['速度', d => (d.boost - 200) / 52, d => Math.round(d.boost * 3.6) + ' km/h', d => d.boost],
+  ['機砲', d => (d.gunDmg / d.gunRate - 12) / 34, d => d.gun, d => d.gunDmg / d.gunRate],
 ];
 let menuAB = 0; // 選單換機型時點一下後燃器展示
 function renderPlanes() {
-  const all = Object.values(PLANES);
-  $('planes').innerHTML = Object.entries(PLANES).map(([k, d]) => `<button class="pc${k === settings.plane ? ' sel' : ''}" data-k="${k}"><b>${d.name}</b><em>${d.trait}</em>${STATS.map(([n, f, txt, raw]) => {
-    const top = raw(d) >= Math.max(...all.map(raw)) - 1e-9 && all.some(o => raw(o) < raw(d));
-    return `<span class="st${top ? ' top' : ''}"><span>${n}</span><i><s style="width:${(clamp(f(d), 0.08, 1) * 100).toFixed(0)}%"></s></i><small>${txt(d)}</small></span>`;
-  }).join('')}<span class="fl">熱焰彈 ${d.flares} 發・機砲 ${d.gunAmmo} 發</span></button>`).join('');
+  const all = Object.values(PLANES), at = (r, c) => `style="grid-row:${r};grid-column:${c}"`, box = $('planes');
+  box.style.gridTemplateRows = `repeat(${STATS.length + 2},auto)`;
+  box.innerHTML = Object.entries(PLANES).map(([k, d], i) => `<button class="pc${k === settings.plane ? ' sel' : ''}" data-k="${k}" aria-label="${d.name} ${d.trait}" aria-pressed="${k === settings.plane}" ${at('1/-1', i + 2)}></button><div class="ph" ${at(1, i + 2)}><b>${d.name}</b><em>${d.trait}</em></div>`).join('')
+    + STATS.map(([n, f, txt, raw], r) => `<span class="pl" ${at(r + 2, 1)}>${n}</span>` + all.map((d, i) => {
+      const top = raw(d) >= Math.max(...all.map(raw)) - 1e-9 && all.some(o => raw(o) < raw(d));
+      return `<span class="st${top ? ' top' : ''}" ${at(r + 2, i + 2)}><i><s style="width:${(clamp(f(d), 0.08, 1) * 100).toFixed(0)}%"></s></i><small>${txt(d)}</small></span>`;
+    }).join('')).join('') + `<span class="pe" ${at(STATS.length + 2, 1)}></span>`;
 }
 $('planes').addEventListener('click', e => { const b = e.target.closest('.pc'); if (!b) return; setPlane(b.dataset.k); loadModel(b.dataset.k).catch(() => {}); renderPlanes(); resetPlayerAt(300); AudioSys.init(); menuAB = 2.2; });
 function syncSegs() {
   document.querySelectorAll('#qseg button').forEach(b => b.classList.toggle('on', b.dataset.v === settings.quality));
   document.querySelectorAll('#iseg button').forEach(b => b.classList.toggle('on', b.dataset.v === (settings.invert ? '1' : '0')));
 }
-$('qseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.quality = b.dataset.v; LS.set('quality', b.dataset.v); QS = QUAL[b.dataset.v]; renderer.setPixelRatio(QS.pr); renderer.setSize(innerWidth, innerHeight); applyShadowQuality(); setupComposer(); onResize(); syncSegs(); });
+$('qseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.quality = b.dataset.v; LS.set('quality', b.dataset.v); QS = QUAL[b.dataset.v]; renderer.setPixelRatio(QS.pr); renderer.setSize(SW(), SH()); applyShadowQuality(); setupComposer(); onResize(); syncSegs(); });
 $('iseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.invert = b.dataset.v === '1'; LS.set('invert', settings.invert); syncSegs(); renderKeys(); });
 function renderKeys() {
   const up = settings.invert ? '俯衝' : '拉高', dn = settings.invert ? '拉高' : '俯衝';
@@ -1760,7 +1799,7 @@ function renderKeys() {
 }
 $('toBrief').addEventListener('click', () => { AudioSys.init(); setState('brief'); });
 $('backMenu').addEventListener('click', () => setState('menu'));
-$('takeoff').addEventListener('click', () => { AudioSys.init(); startMission(); });
+$('takeoff').addEventListener('click', () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} AudioSys.init(); startMission(); });
 $('bPause').addEventListener('click', () => pauseGame());
 $('bCam').addEventListener('click', () => toggleCam());
 $('bSnd').addEventListener('click', () => { settings.muted = !settings.muted; LS.set('muted', settings.muted); AudioSys.setMuted(settings.muted); $('bSnd').style.opacity = settings.muted ? 0.45 : 1; });
@@ -1874,17 +1913,19 @@ function win() {
 // ================= 主迴圈 =================
 let last = performance.now();
 const clockFix = { acc: 0 };
+let menuBox = null;
 function onResize() {
-  renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  if (composer) { composer.setPixelRatio(QS.pr); composer.setSize(innerWidth, innerHeight); }
+  renderer.setSize(SW(), SH()); camera.aspect = SW() / SH(); camera.updateProjectionMatrix();
+  if (composer) { composer.setPixelRatio(QS.pr); composer.setSize(SW(), SH()); }
   updateParticleScale();
   const installed = navigator.standalone || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
   $('homeHint').hidden = !!installed; // 已經從主畫面圖示開啟就不用再提示
   $('homeUrl').hidden = !window.claude; // Claude 上的版本附上 GitHub 網址，才能加入主畫面
-  $('rotHint').textContent = isTouch && innerHeight > innerWidth ? '手機請橫放遊玩，畫面更大' : (isTouch ? '' : '電腦用鍵盤操控');
+  $('rotHint').textContent = isTouch ? '' : '電腦用鍵盤操控';
+  menuBox = null;
 }
-function updateParticleScale() { const s = innerHeight * QS.pr / 2 / Math.tan(camera.fov * Math.PI / 360) / QS.pr; smoke.mat.uniforms.scale.value = fire.mat.uniforms.scale.value = s * QS.pr; }
-addEventListener('resize', onResize);
+function updateParticleScale() { const s = SH() * QS.pr / 2 / Math.tan(camera.fov * Math.PI / 360) / QS.pr; smoke.mat.uniforms.scale.value = fire.mat.uniforms.scale.value = s * QS.pr; }
+window.__onLayout = onResize;
 
 function frame(now) {
   requestAnimationFrame(frame);
@@ -1900,8 +1941,15 @@ function step(rdt) {
     const [ix, iy] = autopilot(75, 360);
     menuAB -= rdt; updateFlight(dt, ix * 0.6, iy * 0.6, menuAB > 0 && menuAB < 1.9, true);
     if (-P.pos.z > 3200) resetPlayerAt(300);
-    updateOrbitCam(dt);
-    if (state === 'menu' && innerWidth > 800) camera.setViewOffset(innerWidth, innerHeight, -Math.min(300, innerWidth * 0.36), 0, innerWidth, innerHeight);
+    if (state === 'menu') {
+      // 戰機放在機型表右邊的空位，距離依空位大小調整，確保整架都看得到
+      if (!menuBox) {
+        const mw = $('planes'), x0 = mw.offsetLeft + mw.offsetWidth + 8, x1 = SW() - parseFloat(getComputedStyle($('menu')).paddingRight) + 8, free = x1 - x0;
+        menuBox = free > 130 ? { dx: (x0 + x1 - SW()) / 2, r: clamp(17.5 * SH() / (2 * Math.tan(27.5 * Math.PI / 180) * free), 20, 60) } : { dx: 0, r: 26 };
+      }
+      updateOrbitCam(dt, menuBox.r, menuBox.r * 0.2);
+    } else { menuBox = null; updateOrbitCam(dt); }
+    if (menuBox && menuBox.dx) camera.setViewOffset(SW(), SH(), -menuBox.dx, 0, SW(), SH());
     else if (camera.view) camera.clearViewOffset();
   } else if (state === 'intro') {
     if (camera.view && camera.view.enabled) camera.clearViewOffset();
@@ -1996,5 +2044,6 @@ if (hot && hot.ready) { try { hot.ready(boot); } catch (e) { boot({}); } setTime
 window.__CS = { hit: damageTarget, modelTpl, scene, plane: () => plane, updateChaseCam, doDodge, inp, gunSol, bullets, takeShot, explodeAt: explode, P, G, state: () => state, setState, terrainH, groundH, cx, floorY, autopilot, updateFlight, startMission, step, render, mainTarget: () => mainTarget, sams, camera, renderer, settings, resetPlayerAt, crash, missiles, firePlayerMissile, dropFlares, lock, setPlane };
 }
 </script>
+</div>
 </body>
 </html>
