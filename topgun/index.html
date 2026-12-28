@@ -18,6 +18,8 @@
 :root{--hud:#9dffc4;--amb:#ffb43c;--red:#ff4b3a;--navy:#0b1626;--org:#ff8a2a;--ink:#eef3f8;--gold:#ffcf6b;--rdy:#3dff6e;--hd:SC,NTC,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--cutc:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,13px 100%,0 calc(100% - 13px));--t:env(safe-area-inset-top);--r:env(safe-area-inset-right);--b:env(safe-area-inset-bottom);--l:env(safe-area-inset-left);color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#stage *:not(#shotImg){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--navy);color:var(--ink);font:15px/1.45 SC,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-touch-callout:none}
 /* 整個遊戲都在 #stage 裡：手機直拿時由 __layout() 把它轉成橫向，--vw/--vh 是轉完之後的 1% 寬高 */
 #stage{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0;background:var(--navy);--vw:1vw;--vh:1vh}
@@ -196,8 +198,8 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
     <ul class="tac">
       <li><svg class="ic" viewBox="0 0 24 24" data-i="low"></svg><b>貼地突穿</b><span>飛得越低，敵人越晚發現你，還有<em>低空加分</em>。超過右側的雷達上限會直接被鎖定。</span></li>
       <li><svg class="ic" viewBox="0 0 24 24" data-i="dodge"></svg><b>閃避飛彈</b><span>按閃避並推左右側滾，或上推拉升。<em>每甩掉一枚加 300 分</em>，貼身閃過加 500。熱焰彈每次扣 100。</span></li>
-      <li><svg class="ic" viewBox="0 0 24 24" data-i="msl"></svg><b>飛彈攻擊</b><span>目標進入外圈，<em>框變綠並出現「可發射」</em>再按，一定追得到。指揮所要 2 枚。</span></li>
-      <li><svg class="ic" viewBox="0 0 24 24" data-i="gun"></svg><b>機砲攻擊</b><span>小圈變綠時開火會命中，射程約 1 公里。<em>用機砲擊毀陣地加 2,000 分，指揮所最多加 8,000。</em></span></li>
+      <li><svg class="ic" viewBox="0 0 24 24" data-i="msl"></svg><b>飛彈攻擊</b><span>目標進入外圈，<em>框變綠並出現「可發射」</em>再按，一定追得到。<em>擊毀陣地每處加 2,000 分</em>，指揮所要 2 枚。</span></li>
+      <li><svg class="ic" viewBox="0 0 24 24" data-i="gun"></svg><b>機砲攻擊</b><span>小圈變綠時開火會命中，射程約 1 公里。<em>用機砲擊毀，陣地加到 5,000 分，指揮所最多 8,000。</em></span></li>
       <li><svg class="ic" viewBox="0 0 24 24" data-i="ret"></svg><b>原路返航</b><span>迴轉飛回出發點，<em>逾時才到算失敗</em>，沒有完成分數。去程沒打掉的陣地會再開火。</span></li>
       <li><svg class="ic" viewBox="0 0 24 24" data-i="cp"></svg><b>墜毀續飛</b><span>墜毀後可以從最近的檢查點繼續，分數照算，用時加 10 秒。</span></li>
     </ul>
@@ -439,7 +441,7 @@ const QUAL = {
 };
 
 // 計分：甩掉一枚飛彈、貼身甩掉、擊毀陣地、機砲擊毀陣地與指揮所的額外加分
-const SCORE = { dodge: 300, dodgeNear: 500, nearDist: 350, sam: 500, gunSam: 2000, gunHQ: 8000, flare: 100 };
+const SCORE = { dodge: 300, dodgeNear: 500, nearDist: 350, sam: 2000, gunSam: 3000, gunHQ: 8000, flare: 100 };
 const LIMIT = 140, LIMIT_TXT = '2 分 20 秒'; // 任務時限（秒）：超過後才飛回出發點，判定失敗、沒有完成分數
 const HIT_DMG = 52; // 飛彈直接命中的傷害：100 可撐 1 枚，155 可撐 2 枚
 const PLANES = {
@@ -1400,37 +1402,81 @@ function keyAxis(dt) {
   const ty = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
   inp.kx = damp(inp.kx, tx, tx ? 5 : 9, dt); inp.ky = damp(inp.ky, ty, ty ? 5 : 9, dt);
 }
-// 觸控搖桿
-const joy = $('joy'), joyK = joy.firstElementChild, zone = $('zone');
-let joyId = null, joyO = { x: 0, y: 0 };
-zone.addEventListener('pointerdown', e => {
-  if (joyId !== null) return; joyId = e.pointerId; joyO = toStage(e);
-  joy.style.display = 'block'; joy.style.left = joyO.x + 'px'; joy.style.top = joyO.y + 'px'; joyK.style.transform = '';
-  try { zone.setPointerCapture(e.pointerId); } catch (er) {}
-  $('jhint').style.opacity = 0; e.preventDefault();
-});
-zone.addEventListener('pointermove', e => {
-  if (e.pointerId !== joyId) return;
-  const q = toStage(e); let dx = q.x - joyO.x, dy = q.y - joyO.y; const l = Math.hypot(dx, dy), R = 58;
-  if (l > R) { dx *= R / l; dy *= R / l; }
-  joyK.style.transform = `translate(${dx}px,${dy}px)`;
-  const f = v => { const a = Math.abs(v); return a < 0.08 ? 0 : Math.sign(v) * Math.pow((a - 0.08) / 0.92, 1.25); };
-  inp.jx = f(dx / R); inp.jy = f(-dy / R);
-});
-const joyEnd = e => { if (e.pointerId !== joyId) return; joyId = null; inp.jx = inp.jy = 0; joy.style.display = 'none'; };
-zone.addEventListener('pointerup', joyEnd); zone.addEventListener('pointercancel', joyEnd);
-function holdBtn(el, on, off) {
-  el.addEventListener('pointerdown', e => { e.preventDefault(); el.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (er) {} on(); });
-  const up = () => { el.classList.remove('on'); off && off(); };
-  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-}
-holdBtn($('bM'), () => { if (state === 'play') inp.fire = true; });
-holdBtn($('bF'), () => { if (state === 'play') inp.flare = true; });
-holdBtn($('bG'), () => { inp.gun = true; }, () => { inp.gun = false; });
-holdBtn($('bD'), () => { if (state === 'play') inp.dodge = true; });
+// ---- 觸控 ----
+// 直接用 touch 事件，並在 touchstart 就取消系統預設動作：iPhone 才不會把「按住不放」當成選字、跳出放大鏡並搶走觸控。
+const joy = $('joy'), joyK = joy.firstElementChild, zone = $('zone'), JOY_R = 58;
+let joyO = { x: 0, y: 0 };
+const flying = () => state === 'play' || state === 'intro';
 // 加速：按一下開、再按一下關
 function setBoost(on) { inp.boost = on; const b = $('bB'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.lastChild.textContent = on ? '加速中' : '加速'; }
-$('bB').addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'play' || state === 'intro') setBoost(!inp.boost); });
+const CTL = {
+  zone: {
+    down(q) { joyO = toStage(q); joy.style.display = 'block'; joy.style.left = joyO.x + 'px'; joy.style.top = joyO.y + 'px'; joyK.style.transform = ''; inp.jx = inp.jy = 0; $('jhint').style.opacity = 0; },
+    move(q) {
+      const c = toStage(q); let dx = c.x - joyO.x, dy = c.y - joyO.y; const l = Math.hypot(dx, dy);
+      // 拇指拖超過範圍時，搖桿底座跟著走，往回推馬上有反應
+      if (l > JOY_R) { const k = JOY_R / l; dx *= k; dy *= k; joyO = { x: c.x - dx, y: c.y - dy }; joy.style.left = joyO.x + 'px'; joy.style.top = joyO.y + 'px'; }
+      joyK.style.transform = `translate(${dx}px,${dy}px)`;
+      const f = v => { const a = Math.abs(v); return a < 0.08 ? 0 : Math.sign(v) * Math.pow((a - 0.08) / 0.92, 1.25); };
+      inp.jx = f(dx / JOY_R); inp.jy = f(-dy / JOY_R);
+    },
+    up() { inp.jx = inp.jy = 0; joy.style.display = 'none'; },
+  },
+  bM: { down() { if (state === 'play') inp.fire = true; } },
+  bF: { down() { if (state === 'play') inp.flare = true; } },
+  bD: { down() { if (state === 'play') inp.dodge = true; } },
+  bG: { down() { inp.gun = true; }, up() { inp.gun = false; } },
+  bB: { latch: true, down() { if (flying()) setBoost(!inp.boost); } },
+};
+const ctl = new Map(); // 觸控編號 → 正在按的控制項
+function ctlStart(id, target, q) {
+  const el = target.closest && target.closest('.tb,#zone'), c = el && CTL[el.id]; if (!c) return;
+  if (ctl.has(id)) ctlEnd(id);
+  for (const [k, v] of ctl) if (v.el === el) ctlEnd(k); // 同一個控制項以最新的手指為準
+  ctl.set(id, { el, c }); if (el !== zone && !c.latch) el.classList.add('on'); c.down(q);
+}
+function ctlEnd(id) { const v = ctl.get(id); if (!v) return; ctl.delete(id); if (v.el !== zone && !v.c.latch) v.el.classList.remove('on'); v.c.up && v.c.up(); }
+function releaseAll() { for (const id of [...ctl.keys()]) ctlEnd(id); inp.gun = inp.gunMouse = false; inp.jx = inp.jy = 0; }
+const NP = { capture: true, passive: false }, taps = new Map(); // 選單按鈕：手指放開就算按下，不等系統的 click
+let tapT = -1e9;
+const elOf = q => q.target && q.target.closest ? q.target : document.body;
+document.addEventListener('touchstart', e => {
+  const live = new Set([...e.touches].map(q => q.identifier));
+  for (const id of [...ctl.keys()]) if (id !== 'mouse' && !live.has(id)) ctlEnd(id); // 系統沒通知放開的手指，在這裡補放
+  const el = elOf(e); if (el.closest('a,#shotImg')) return;
+  const sc = el.closest('.panel,.mw');
+  if (e.cancelable && !(sc && sc.scrollHeight > sc.clientHeight + 1)) e.preventDefault();
+  for (const q of e.changedTouches) {
+    const t = elOf(q), b = t.closest('button');
+    if (b) taps.set(q.identifier, { b, x: q.clientX, y: q.clientY });
+    else if (flying()) ctlStart(q.identifier, t, q);
+  }
+}, NP);
+document.addEventListener('touchmove', e => {
+  if (e.cancelable && (flying() || ctl.size)) e.preventDefault();
+  for (const q of e.changedTouches) {
+    const id = q.identifier, k = taps.get(id); if (k && Math.hypot(q.clientX - k.x, q.clientY - k.y) > 16) taps.delete(id);
+    if (!ctl.has(id) && flying() && elOf(q) === zone) ctlStart(id, zone, q); // 續飛時拇指一直沒離開，直接接回搖桿
+    const v = ctl.get(id); if (v && v.c.move) v.c.move(q);
+  }
+}, NP);
+document.addEventListener('touchend', e => {
+  for (const q of e.changedTouches) {
+    ctlEnd(q.identifier);
+    const k = taps.get(q.identifier); taps.delete(q.identifier);
+    if (k && k.b.isConnected && !k.b.disabled) { if (e.cancelable) e.preventDefault(); tapT = performance.now(); k.b.click(); }
+  }
+}, NP);
+document.addEventListener('touchcancel', e => { for (const q of e.changedTouches) { ctlEnd(q.identifier); taps.delete(q.identifier); } }, NP);
+document.addEventListener('click', e => { if (e.isTrusted && e.pointerType !== 'mouse' && e.detail > 0 && performance.now() - tapT < 600) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); // 避免同一下算兩次
+// 平板接滑鼠時也能按畫面上的按鍵
+$('touch').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && flying()) ctlStart('mouse', elOf(e), e); });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const v = ctl.get('mouse'); if (v && v.c.move) v.c.move(e); } });
+addEventListener('pointerup', e => { if (e.pointerType === 'mouse') ctlEnd('mouse'); });
+for (const ev of ['blur', 'pagehide']) addEventListener(ev, releaseAll);
+// 不讓系統選字、跳出長按選單或縮放
+for (const ev of ['selectstart', 'contextmenu', 'dragstart']) document.addEventListener(ev, e => { if (!elOf(e).closest('#shotImg')) e.preventDefault(); });
+document.addEventListener('selectionchange', () => { const g = getSelection && getSelection(); if (g && g.rangeCount && !g.isCollapsed) g.removeAllRanges(); });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
 
@@ -1930,6 +1976,7 @@ const scr = { load: $('load'), menu: $('menu'), brief: $('brief'), pause: $('pau
 function show(name) { for (const k in scr) scr[k].classList.toggle('on', k === name); }
 function setState(s) {
   state = s; stateT = 0;
+  if (s !== 'play' && s !== 'intro') releaseAll();
   if (s === 'win') { if (G.late) Music.play('battle', 0.45); else Music.play('win'); } else if (s === 'menu' || s === 'brief') Music.play('menu'); else Music.play('battle', s === 'pause' ? 0.4 : s === 'dead' ? 0.45 : 1);
   if (s === 'dead' || s === 'win') G.endShown = false;
   const playing = s === 'play' || s === 'intro' || s === 'dead' || s === 'win';
@@ -2032,7 +2079,7 @@ function endPanel(title, sub, success) {
     $('eStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     $('eTot').innerHTML = `<small>總分</small><b>${score.toLocaleString()}</b>`;
     shotInfo = { stars: '★'.repeat(stars) + '☆'.repeat(3 - stars), plane: PLANES[settings.plane].name, time: tt.toFixed(1), score: score.toLocaleString() };
-    $('eStats').innerHTML = rows.map(([a, b], i) => `<div${(i === 4 || i === 6) && b > 0 ? ' class="hi"' : (late && i < 2) || b < 0 ? ' class="lo"' : ''}><span>${a}</span><b>${b < 0 ? '−' : ''}${Math.abs(b).toLocaleString()}</b></div>`).join('');
+    $('eStats').innerHTML = rows.map(([a, b], i) => `<div${i >= 4 && i <= 6 && b > 0 ? ' class="hi"' : (late && i < 2) || b < 0 ? ' class="lo"' : ''}><span>${a}</span><b>${b < 0 ? '−' : ''}${Math.abs(b).toLocaleString()}</b></div>`).join('');
     $('eBtns').innerHTML = `<button class="go" id="eAgain">再玩一次</button>${late ? '' : '<button class="ghost" id="eShot">截圖</button>'}<button class="ghost" id="eMenu">換機型</button>`;
   } else {
     $('eStars').textContent = ''; $('eTot').innerHTML = `<small>抵達檢查點</small><b>${G.cp + 1} / ${CPS.length}</b>`;
