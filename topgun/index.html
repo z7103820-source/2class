@@ -164,7 +164,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .panel{margin:auto;width:min(720px,100%);max-height:100%;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));background:linear-gradient(90deg,#ff8a2a,#ffd58a 22%,rgba(255,213,138,0) 60%) 0 0/100% 3px no-repeat,linear-gradient(180deg,rgba(28,36,49,.95),rgba(9,13,21,.96) 60%);padding:20px 24px;display:flex;flex-direction:column;gap:12px}
 .panel h2{margin:0;font:900 30px/1.1 var(--hd);letter-spacing:.04em;color:#fff}
 .panel h2 span{color:var(--gold)}
-.panel p{margin:0;color:#d2dbe5}
+.panel p{margin:0;color:#d2dbe5}.panel p em{font-style:normal;color:var(--gold);font-weight:700}
 .tac{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;margin:0;padding:0;list-style:none}
 .tac li{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto 1fr;gap:1px 11px;align-items:start;font-size:14.5px;line-height:1.42;color:#cbd5e0}
 .tac .ic{grid-row:span 2;width:34px;height:34px;padding:6px;color:#1d0d02;background:linear-gradient(180deg,#ffd68c,#f58a2b);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
@@ -183,7 +183,7 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .bd{display:flex;flex-direction:column}
 .bd div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 0;background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,.03)) 0 100%/100% 1px no-repeat;font-size:15px;color:#cbd5e0}
 .bd b{font:800 19px/1.1 var(--hd);color:#fff}
-.bd .hi{color:var(--gold)}.bd .hi b{color:var(--gold)}
+.bd .hi{color:var(--gold)}.bd .hi b{color:var(--gold)}.bd .lo,.bd .lo b{color:#ff8a7a}
 #shotImg{display:block;width:100%;max-height:calc(58*var(--vh));object-fit:contain;background:#000;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
 #shot{background:rgba(5,9,16,.7)}
 #stage.short .panel{padding:14px 20px 13px;gap:8px}#stage.short #brief .panel{position:relative;width:min(800px,100%)}#stage.short #brief .btns{position:absolute;top:12px;right:26px;margin:0}#stage.short #brief p{max-width:calc(100% - 270px)}#stage.short .panel h2{font-size:25px}#stage.short #end .panel{position:relative}#stage.short #end .btns{position:absolute;top:12px;right:26px;margin:0}#stage.short #end .btns button{padding:0 17px;font-size:15.5px}#stage.short #end p{max-width:46%}#stage.short .tac{gap:5px 20px}#stage.short .tac li{font-size:13px;line-height:1.36}#stage.short .tac b{font-size:15.5px}#stage.short .keys{font-size:12.5px}#stage.short .stars{font-size:28px}#stage.short .tot b{font-size:48px}#stage.short .tot small{margin-top:6px}#stage.short .bd div{padding:2px 0;font-size:13.5px}#stage.short .bd b{font-size:16px}#stage.short .seg button{min-height:40px}
@@ -192,13 +192,13 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 <section id="brief" class="scr cjk">
   <div class="panel">
     <h2>任務簡報</h2>
-    <p>摧毀峽谷盡頭盆地內的敵方指揮所，再沿原路飛回出發點。</p>
+    <p><em>限時 2 分 20 秒</em>：摧毀指揮所並飛回出發點。</p>
     <ul class="tac">
       <li><svg class="ic" viewBox="0 0 24 24" data-i="low"></svg><b>貼地突穿</b><span>飛得越低，敵人越晚發現你，還有<em>低空加分</em>。超過右側的雷達上限會直接被鎖定。</span></li>
-      <li><svg class="ic" viewBox="0 0 24 24" data-i="dodge"></svg><b>閃避飛彈</b><span>按閃避並推左右側滾，或上推拉升。<em>每甩掉一枚加 300 分</em>，貼身閃過加 500。也可以投熱焰彈。</span></li>
+      <li><svg class="ic" viewBox="0 0 24 24" data-i="dodge"></svg><b>閃避飛彈</b><span>按閃避並推左右側滾，或上推拉升。<em>每甩掉一枚加 300 分</em>，貼身閃過加 500。熱焰彈每次扣 100。</span></li>
       <li><svg class="ic" viewBox="0 0 24 24" data-i="msl"></svg><b>飛彈攻擊</b><span>目標進入外圈，<em>框變綠並出現「可發射」</em>再按，一定追得到。指揮所要 2 枚。</span></li>
       <li><svg class="ic" viewBox="0 0 24 24" data-i="gun"></svg><b>機砲攻擊</b><span>小圈變綠時開火會命中，射程約 1 公里。<em>用機砲擊毀陣地加 2,000 分，指揮所最多加 8,000。</em></span></li>
-      <li><svg class="ic" viewBox="0 0 24 24" data-i="ret"></svg><b>原路返航</b><span>在盆地迴轉飛回出發點。去程沒打掉的防空陣地，回程還會開火；打掉的不會再出現。</span></li>
+      <li><svg class="ic" viewBox="0 0 24 24" data-i="ret"></svg><b>原路返航</b><span>迴轉飛回出發點，<em>逾時才到算失敗</em>，沒有完成分數。去程沒打掉的陣地會再開火。</span></li>
       <li><svg class="ic" viewBox="0 0 24 24" data-i="cp"></svg><b>墜毀續飛</b><span>墜毀後可以從最近的檢查點繼續，分數照算，用時加 10 秒。</span></li>
     </ul>
     <div class="keys" id="keys"></div>
@@ -225,6 +225,13 @@ button:focus-visible{outline:2px solid var(--org);outline-offset:2px}
 .hpb{width:130px;height:7px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;margin-top:4px}
 .hpb i{display:block;height:100%;width:100%;background:var(--hud)}
 .h-tc{position:absolute;top:max(10px,var(--t));left:50%;transform:translateX(-50%);text-align:center;width:min(440px,calc(44*var(--vw)));font-size:13px}
+#hTime{display:flex;justify-content:center;align-items:baseline;gap:7px;line-height:1;color:#fff;width:max-content;margin:-6px auto 0;padding:4px 20px 3px;background:rgba(7,13,24,.62);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,9px 100%)}
+#hTime small{font-size:12px;opacity:.85}
+#hTime b{font:800 26px/1 SC,sans-serif;font-variant-numeric:tabular-nums;min-width:52px;text-align:left}
+#hTime.soon{color:var(--amb)}#hTime.last,#hTime.over{color:#fff;background:rgba(205,38,28,.88)}
+#hTime.last b{animation:tick 1s ease-out infinite}
+@keyframes tick{0%{transform:scale(1.22)}40%,100%{transform:none}}
+#hObj{margin-top:4px;text-shadow:0 0 3px rgba(4,10,18,.95),0 1px 5px rgba(4,10,18,.9)}
 .prog{height:5px;background:rgba(255,255,255,.18);border-radius:3px;position:relative;margin-top:5px}
 .prog i{position:absolute;left:0;top:0;bottom:0;background:var(--hud);border-radius:3px}
 .prog u{position:absolute;top:-2px;width:2px;height:9px;background:rgba(255,255,255,.7)}
@@ -260,7 +267,7 @@ body.touch .ceil{height:56px}
 #td b s{display:block;height:100%;background:var(--org)}
 #dia{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px dashed var(--amb);display:none}
 #dia.lock{border:3px solid var(--rdy);box-shadow:0 0 12px rgba(61,255,110,.7)}
-#warn{position:absolute;top:17%;left:50%;transform:translateX(-50%);font:900 clamp(18px,calc(2.7*var(--vw)),28px)/1.3 var(--hd);letter-spacing:.06em;padding:3px 24px;clip-path:polygon(11px 0,100% 0,calc(100% - 11px) 100%,0 100%);display:none;white-space:nowrap;text-shadow:none}
+#warn{position:absolute;top:max(17%,calc(max(10px,var(--t)) + 60px));left:50%;transform:translateX(-50%);font:900 clamp(18px,calc(2.7*var(--vw)),28px)/1.3 var(--hd);letter-spacing:.06em;padding:3px 24px;clip-path:polygon(11px 0,100% 0,calc(100% - 11px) 100%,0 100%);display:none;white-space:nowrap;text-shadow:none}
 #warn.red{display:block;color:#fff;background:rgba(220,40,30,.8);animation:blink .5s steps(2) infinite}
 #warn.amb{display:block;color:#201300;background:rgba(255,180,60,.9)}
 #warn.grn{display:block;color:#04220f;background:rgba(157,255,196,.9)}
@@ -294,7 +301,7 @@ body.touch #ammo{top:calc(max(10px,var(--t)) + 122px)}
 </style>
 <section id="hud" class="cjk">
   <div class="h-tl"><b id="hName">F-16V BLOCK70</b><div class="hpb"><i id="hHp"></i></div><div id="stl">被發現距離 <b id="hDet">0.9</b> km<br><span id="hLowW">低空加分 <b id="hLow">0</b></span></div></div>
-  <div class="h-tc"><div id="hObj">前往目標</div><div class="prog" id="hProg"><i id="hProgI"></i></div></div>
+  <div class="h-tc"><div id="hTime" role="timer"><small>剩餘</small><b>2:20</b></div><div class="prog" id="hProg"><i id="hProgI"></i></div><div id="hObj">前往目標</div></div>
   <div class="h-tr"><button id="bSnd" aria-label="聲音"><svg class="ic" viewBox="0 0 24 24" data-i="snd"></svg></button><button id="bPause" aria-label="暫停"><svg class="ic" viewBox="0 0 24 24" data-i="pause"></svg></button></div>
   <div class="tape" id="spd">速度 km/h<b id="hSpd">0</b></div>
   <div class="tape" id="alt">高度 m<b id="hAlt">0</b><div class="ceil" id="hCeil"><i id="hCeilI"></i></div><div class="cl">雷達上限</div></div>
@@ -432,7 +439,8 @@ const QUAL = {
 };
 
 // 計分：甩掉一枚飛彈、貼身甩掉、擊毀陣地、機砲擊毀陣地與指揮所的額外加分
-const SCORE = { dodge: 300, dodgeNear: 500, nearDist: 350, sam: 500, gunSam: 2000, gunHQ: 8000 };
+const SCORE = { dodge: 300, dodgeNear: 500, nearDist: 350, sam: 500, gunSam: 2000, gunHQ: 8000, flare: 100 };
+const LIMIT = 140, LIMIT_TXT = '2 分 20 秒'; // 任務時限（秒）：超過後才飛回出發點，判定失敗、沒有完成分數
 const HIT_DMG = 52; // 飛彈直接命中的傷害：100 可撐 1 枚，155 可撐 2 枚
 const PLANES = {
   f16: { name: 'F-16V BLOCK70', sub: '戰隼　單發動機', trait: '飛彈最多', color: '#98a2ab', canopy: '#4a3410', speed: 178, boost: 238, turn: 1.0, pitch: 1.0, dodgeCd: 4, hp: 100, flares: 8, missiles: 6, gun: '20mm', gunAmmo: 510, gunRate: 0.05, gunDmg: 1.4, guns: [[-0.85, 0.15, -2.6]] },
@@ -1435,7 +1443,7 @@ function updateRadio(dt) {
 }
 
 // ================= HUD =================
-const H = { name: $('hName'), hp: $('hHp'), det: $('hDet'), low: $('hLow'), lowW: $('hLowW'), bD: $('bD'), obj: $('hObj'), prog: $('hProgI'), spd: $('hSpd'), alt: $('hAlt'), ceil: $('hCeil'), ceilI: $('hCeilI'), seek: $('seekC'), pip: $('pip'), cue: $('cue'), td: $('td'), tdL: $('tdL'), tdHp: $('tdHp'), dia: $('dia'), warn: $('warn'), msl: $('hMsl'), flr: $('hFlr'), gun: $('hGun'), bF: $('bF'), amM: $('amM'), amG: $('amG'), amF: $('amF'), pops: $('pops'), bM: $('bM'), bG: $('bG'), arrows: $('arrows') };
+const H = { name: $('hName'), hp: $('hHp'), det: $('hDet'), low: $('hLow'), lowW: $('hLowW'), bD: $('bD'), obj: $('hObj'), time: $('hTime'), prog: $('hProgI'), spd: $('hSpd'), alt: $('hAlt'), ceil: $('hCeil'), ceilI: $('hCeilI'), seek: $('seekC'), pip: $('pip'), cue: $('cue'), td: $('td'), tdL: $('tdL'), tdHp: $('tdHp'), dia: $('dia'), warn: $('warn'), msl: $('hMsl'), flr: $('hFlr'), gun: $('hGun'), bF: $('bF'), amM: $('amM'), amG: $('amG'), amF: $('amF'), pops: $('pops'), bM: $('bM'), bG: $('bG'), arrows: $('arrows') };
 $('hProg').insertAdjacentHTML('beforeend', CPS.slice(1).map(c => `<u style="left:${(c / LEVEL.target * 100).toFixed(1)}%"></u>`).join(''));
 H.arrows.innerHTML = Array.from({ length: 4 }, () => '<div class="arr"></div><div class="mk"></div>').join('');
 const arrEls = [...H.arrows.querySelectorAll('.arr')], mkEls = [...H.arrows.querySelectorAll('.mk')];
@@ -1467,6 +1475,10 @@ function updateHUD(gh, threat) {
   H.hp.style.width = (P.hp / P.maxHp * 100).toFixed(0) + '%';
   H.hp.style.background = P.hp / P.maxHp < 0.35 ? 'var(--red)' : '';
   H.prog.style.width = (clamp(s / LEVEL.target, 0, 1) * 100).toFixed(1) + '%';
+  const left = LIMIT - G.t, sec = left > 0 ? Math.ceil(left) : Math.floor(-left);
+  setT(H.time.lastChild, 'time', `${left > 0 ? '' : '+'}${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`);
+  const tc = left <= 0 ? 'over' : left <= 10 ? 'last' : left <= 30 ? 'soon' : '';
+  if (cache.timeC !== tc) { cache.timeC = tc; H.time.className = tc; H.time.firstChild.textContent = tc === 'over' ? '逾時' : '剩餘'; }
   setT(H.obj, 'obj', mainTarget.alive ? `目標 敵方指揮所　${Math.max(0, (LEVEL.target - s) / 1000).toFixed(1)} km` : `返航 ${Math.max(0, s / 1000).toFixed(1)} km　${G.threat ? '防空陣地剩 ' + sitesLeft() + ' 處' : '前方無飛彈陣地'}`);
   ammoRow(H.amM, H.msl, 'msl', P.missiles, PLANES[settings.plane].missiles, 1); ammoRow(H.amF, H.flr, 'flr', P.flares, PLANES[settings.plane].flares, 2);
   ammoRow(H.amG, H.gun, 'gun', P.gunAmmo, PLANES[settings.plane].gunAmmo, PLANES[settings.plane].gunAmmo * 0.2);
@@ -1744,11 +1756,22 @@ function updateBullets(dt) {
   bGeo.setDrawRange(0, n * 2);
   bGeo.attributes.position.needsUpdate = bGeo.attributes.color.needsUpdate = true;
 }
+// 任務倒數：30 秒提醒、最後 10 秒每秒一聲、時間到就記為逾時
+function tickClock() {
+  const left = LIMIT - G.t, sec = Math.ceil(left);
+  if (left <= 0) {
+    if (!G.late) { G.late = true; showMsg('時間到！任務逾時', 'red', 2.4); AudioSys.beep(240, 0.5, 0.12); radio('戰管：已經超過時限，這次任務判定失敗，盡速返航。'); }
+    return;
+  }
+  if (left <= 30) radio('戰管：剩下 30 秒，打開加速！', 't30');
+  if (left <= 10 && sec !== G.sec) AudioSys.beep(sec <= 3 ? 1180 : 880, 0.07, 0.08);
+  G.sec = sec;
+}
 let beepT = 0;
 const prevPos = new V3(), pullPos = new V3();
 function updatePlay(dt) {
   prevPos.copy(P.pos);
-  G.t += dt;
+  G.t += dt; tickClock();
   keyAxis(dt);
   let ix = clamp(inp.jx + inp.kx, -1, 1), iy = clamp(inp.jy + inp.ky, -1, 1);
   if (settings.invert) iy = -iy;
@@ -1907,7 +1930,7 @@ const scr = { load: $('load'), menu: $('menu'), brief: $('brief'), pause: $('pau
 function show(name) { for (const k in scr) scr[k].classList.toggle('on', k === name); }
 function setState(s) {
   state = s; stateT = 0;
-  if (s === 'win') Music.play('win'); else if (s === 'menu' || s === 'brief') Music.play('menu'); else Music.play('battle', s === 'pause' ? 0.4 : s === 'dead' ? 0.45 : 1);
+  if (s === 'win') { if (G.late) Music.play('battle', 0.45); else Music.play('win'); } else if (s === 'menu' || s === 'brief') Music.play('menu'); else Music.play('battle', s === 'pause' ? 0.4 : s === 'dead' ? 0.45 : 1);
   if (s === 'dead' || s === 'win') G.endShown = false;
   const playing = s === 'play' || s === 'intro' || s === 'dead' || s === 'win';
   $('hud').classList.toggle('on', s === 'play' || s === 'intro');
@@ -1975,7 +1998,7 @@ function fullReset() {
     t.dome.material = TGT_MAT.white; t.dome.scale.y = 1; t.bunker.material = TGT_MAT.camo; t.bunker.scale.y = 1; t.bunker.position.y = 4.5; t.roof.position.y = 9.4; t.roof.rotation.z = 0; t.tower.rotation.z = 0; t.tower.position.y = 11; t.dish.visible = true; t.lights.forEach(l => l.visible = true);
   }
   burners.length = 0; smoke.clear(); fire.clear();
-  Object.assign(G, { dodgePts: 0, gunPts: 0, safeT: 0, threat: true, ceilOn: true, turned: false, endShown: false, phase: 'in', rcp: CPS.length, low: 0, lowRate: 0, detR: 2600, msg: '', msgC: '', msgT: 0, sawTarget: false, sawT: 0, dodges: 0, gunHitMsg: false, t: 0, cp: 0, flaresUsed: 0, samKills: 0, damage: 0, detect: 0, radarCd: 0, flakT: 0, oob: 0, destroyedT: -1, radioDone: new Set(), lastFlare: -9, noMslT: 0, warnedRadar: false, winT: 0 });
+  Object.assign(G, { dodgePts: 0, gunPts: 0, safeT: 0, threat: true, ceilOn: true, turned: false, endShown: false, phase: 'in', rcp: CPS.length, low: 0, lowRate: 0, detR: 2600, msg: '', msgC: '', msgT: 0, sawTarget: false, sawT: 0, dodges: 0, gunHitMsg: false, t: 0, cp: 0, flaresUsed: 0, samKills: 0, damage: 0, detect: 0, radarCd: 0, flakT: 0, oob: 0, destroyedT: -1, radioDone: new Set(), lastFlare: -9, noMslT: 0, warnedRadar: false, winT: 0, late: false, sec: 0 });
   radioQ = []; radioT = 0; radioEl.classList.remove('on');
 }
 function startMission() {
@@ -1984,7 +2007,7 @@ function startMission() {
   resetPlayerAt(0);
   H.name.textContent = PLANES[settings.plane].name;
   setState('intro');
-  radio('戰管：獵鷹01，進入峽谷，保持在雷達高度以下。');
+  radio(`戰管：獵鷹01，限時 ${LIMIT_TXT}，低空進入峽谷。`);
   $('jhint').style.opacity = 1;
 }
 function continueFromCP() {
@@ -2003,14 +2026,14 @@ function endPanel(title, sub, success) {
   $('eTitle').innerHTML = title; $('eSub').textContent = sub;
   const tt = G.t, hpPct = Math.max(0, Math.round(P.hp / P.maxHp * 100));
   if (success) {
-    const rows = [['完成任務', 5000], ['飛行時間 ' + tt.toFixed(1) + ' 秒', Math.max(0, Math.round(4000 - (tt - 160) * 25))], [`剩餘耐久 ${hpPct}%`, hpPct * 25], ['低空飛行', Math.floor(G.low)], ['閃避飛彈', G.dodgePts], [`擊毀陣地 ${G.samKills} 處`, G.samKills * SCORE.sam], ['機砲擊毀', G.gunPts], [`使用熱焰彈 ${G.flaresUsed} 次`, -G.flaresUsed * 20]];
+    const late = G.late, rows = [[late ? '完成任務（逾時）' : '完成任務', late ? 0 : 5000], ['飛行時間 ' + tt.toFixed(1) + ' 秒', late ? 0 : Math.max(0, Math.round(4000 - (tt - 160) * 25))], [`剩餘耐久 ${hpPct}%`, hpPct * 25], ['低空飛行', Math.floor(G.low)], ['閃避飛彈', G.dodgePts], [`擊毀陣地 ${G.samKills} 處`, G.samKills * SCORE.sam], ['機砲擊毀', G.gunPts], [`使用熱焰彈 ${G.flaresUsed} 次`, -G.flaresUsed * SCORE.flare]];
     const score = Math.max(0, rows.reduce((a, r) => a + r[1], 0));
-    const stars = hpPct >= 70 && tt < 200 ? 3 : hpPct >= 30 ? 2 : 1;
+    const stars = late ? 0 : hpPct >= 70 ? 3 : hpPct >= 30 ? 2 : 1;
     $('eStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     $('eTot').innerHTML = `<small>總分</small><b>${score.toLocaleString()}</b>`;
     shotInfo = { stars: '★'.repeat(stars) + '☆'.repeat(3 - stars), plane: PLANES[settings.plane].name, time: tt.toFixed(1), score: score.toLocaleString() };
-    $('eStats').innerHTML = rows.map(([a, b], i) => `<div${(i === 4 || i === 6) && b > 0 ? ' class="hi"' : ''}><span>${a}</span><b>${b < 0 ? '−' : ''}${Math.abs(b).toLocaleString()}</b></div>`).join('');
-    $('eBtns').innerHTML = '<button class="go" id="eAgain">再玩一次</button><button class="ghost" id="eShot">截圖</button><button class="ghost" id="eMenu">換機型</button>';
+    $('eStats').innerHTML = rows.map(([a, b], i) => `<div${(i === 4 || i === 6) && b > 0 ? ' class="hi"' : (late && i < 2) || b < 0 ? ' class="lo"' : ''}><span>${a}</span><b>${b < 0 ? '−' : ''}${Math.abs(b).toLocaleString()}</b></div>`).join('');
+    $('eBtns').innerHTML = `<button class="go" id="eAgain">再玩一次</button>${late ? '' : '<button class="ghost" id="eShot">截圖</button>'}<button class="ghost" id="eMenu">換機型</button>`;
   } else {
     $('eStars').textContent = ''; $('eTot').innerHTML = `<small>抵達檢查點</small><b>${G.cp + 1} / ${CPS.length}</b>`;
     $('eStats').innerHTML = [['用時', tt.toFixed(1) + ' 秒'], ['擊毀陣地', G.samKills + ' 處'], ['低空飛行', Math.floor(G.low).toLocaleString()], ['閃避飛彈', G.dodgePts.toLocaleString()], ['機砲擊毀', G.gunPts.toLocaleString()]].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
@@ -2065,7 +2088,7 @@ $('shotSave').addEventListener('click', () => {
 function fail(reason) { G.reason = reason; P.alive = false; setState('dead'); stateT = 1.2; camState.fixed = camera.position.clone(); }
 function win() {
   setState('win'); timeScale = 0.35; G.winT = 0;
-  radio('戰管：任務成功，獵鷹01，歡迎回來！');
+  radio(G.late ? '戰管：獵鷹01，你超過時限，這次任務算失敗。' : '戰管：任務成功，獵鷹01，歡迎回來！');
   const r = new V3(Math.cos(P.yaw), 0, -Math.sin(P.yaw));
   camState.fixed = P.pos.clone().addScaledVector(P.fwd, 70).addScaledVector(r, 22).add(new V3(0, 5, 0));
 }
@@ -2134,7 +2157,7 @@ function step(rdt) {
     G.winT += rdt;
     if (G.winT < 2.6) { updateFlight(dt, 0, 0.6, true, false); camera.position.copy(camState.fixed); camera.up.set(0, 1, 0); camera.lookAt(P.pos); }
     else { timeScale = G.endShown ? 0.06 : 0.5; updateFlight(dt, 0, clamp((0.22 - P.pitch) * 3, -1, 1), true, false); updateOrbitCam(rdt, 25, 7, 0.28); }
-    if (G.winT > 3.2 && !G.endShown) endPanel('任務成功', `${PLANES[settings.plane].name} 成功摧毀敵方指揮所並安全返航。`, true);
+    if (G.winT > 3.2 && !G.endShown) G.late ? endPanel('任務失敗', `指揮所已摧毀，但超過 ${LIMIT_TXT}時限。`, true) : endPanel('任務成功', `${PLANES[settings.plane].name} 成功摧毀敵方指揮所並安全返航。`, true);
   }
   if (state !== 'pause') {
     updateMissiles(dt); updateFlares(dt); updateBullets(dt);
